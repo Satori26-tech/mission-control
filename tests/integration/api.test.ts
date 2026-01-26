@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { auth, projects, tasks, emma } from '@/lib/api'
+import { auth, projects, tasks, agent } from '@/lib/api'
 
 describe('API Client', () => {
   beforeEach(() => {
@@ -149,8 +149,8 @@ describe('API Client', () => {
     })
   })
 
-  describe('emma.getStatus', () => {
-    it('fetches Emma status', async () => {
+  describe('agent.getStatus', () => {
+    it('fetches agent status', async () => {
       const mockStatus = { status: 'idle', statusMessage: null, currentTask: null }
       
       global.fetch = vi.fn().mockResolvedValue({
@@ -158,15 +158,15 @@ describe('API Client', () => {
         json: () => Promise.resolve(mockStatus)
       })
 
-      const result = await emma.getStatus()
+      const result = await agent.getStatus()
       
-      expect(fetch).toHaveBeenCalledWith('/api/emma/status', expect.any(Object))
+      expect(fetch).toHaveBeenCalledWith('/api/agent/status', expect.any(Object))
       expect(result).toEqual(mockStatus)
     })
   })
 
-  describe('emma.updateStatus', () => {
-    it('updates Emma status', async () => {
+  describe('agent.updateStatus', () => {
+    it('updates agent status', async () => {
       const newStatus = { status: 'working', currentTaskId: '1' }
       
       global.fetch = vi.fn().mockResolvedValue({
@@ -174,9 +174,9 @@ describe('API Client', () => {
         json: () => Promise.resolve({ message: 'Status updated' })
       })
 
-      await emma.updateStatus(newStatus)
+      await agent.updateStatus(newStatus)
       
-      expect(fetch).toHaveBeenCalledWith('/api/emma/status', {
+      expect(fetch).toHaveBeenCalledWith('/api/agent/status', {
         method: 'PUT',
         headers: expect.any(Object),
         body: JSON.stringify(newStatus)
