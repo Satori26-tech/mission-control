@@ -1,11 +1,19 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { TaskForm } from '@/components/tasks/TaskForm'
-import { tasks as tasksApi } from '@/lib/api'
+import { tasks as tasksApi, projects as projectsApi } from '@/lib/api'
 import { cn, getPriorityLabel } from '@/lib/utils'
 import type { Task, TaskStatus } from '@/types'
 import { toast } from 'sonner'
@@ -55,15 +63,48 @@ function KanbanCard({ task, onEdit, onDragStart }: KanbanCardProps) {
 
 export function Kanban() {
   const queryClient = useQueryClient()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const projectIdFromUrl = searchParams.get('project')
+  
   const [taskFormOpen, setTaskFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [draggedTask, setDraggedTask] = useState<Task | null>(null)
+  const [projectFilter, setProjectFilter] = useState<string>(projectIdFromUrl || 'all')
+  // Mobile: track which columns are expanded
+  const [expandedColumns, setExpandedColumns] = useState<Set<string>>(new Set(['in-progress', 'todo']))
   
   const { data: tasks, isLoading } = useQuery({
     queryKey: ['tasks'],
     queryFn: () => tasksApi.list(),
-    refetchInterval: 10000, // Auto-refresh every 10 seconds
+    refetchInterval: 10000,
   })
+  
+  const { data: projects = [] } = useQuery({
+    queryKey: ['projects'],
+    queryFn: () => projectsApi.list(),
+  })
+  
+  const handleProjectChange = (value: string) => {
+    setProjectFilter(value)
+    if (value === 'all') {
+      searchParams.delete('project')
+    } else {
+      searchParams.set('project', value)
+    }
+    setSearchParams(searchParams)
+  }
+  
+  const toggleColumn = (columnId: string) => {
+    setExpandedColumns(prev => {
+      const next = new Set(prev)
+      if (next.has(columnId)) {
+        next.delete(columnId)
+      } else {
+        next.add(columnId)
+      }
+      return next
+    })
+  }
   
   const updateMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: TaskStatus }) =>
@@ -101,24 +142,51 @@ export function Kanban() {
   }
   
   const getTasksByStatus = (status: TaskStatus) => 
-    tasks?.filter(t => t.status === status) || []
+    tasks?.filter(t => {
+      if (t.status !== status) return false
+      if (projectFilter !== 'all' && t.projectId !== projectFilter) return false
+      return true
+    }) || []
+  
+  const getFilteredTaskCount = () => {
+    if (projectFilter === 'all') return tasks?.length || 0
+    return tasks?.filter(t => t.projectId === projectFilter).length || 0
+  }
   
   return (
     <div className="p-4 md:p-6 h-[calc(100vh-4rem)] md:h-screen flex flex-col">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
         <div>
           <h1 className="text-2xl font-bold">Kanban Board</h1>
-          <p className="text-muted-foreground">Drag and drop to update status</p>
+          <p className="text-muted-foreground hidden sm:block">Drag and drop to update status</p>
+          <p className="text-muted-foreground sm:hidden">Tap column to expand • Tap task to edit</p>
         </div>
-        <Button onClick={() => { setEditingTask(null); setTaskFormOpen(true) }}>
-          <Plus className="h-4 w-4 mr-2" />
-          New Task
-        </Button>
+        <div className="flex gap-2">
+          <Select value={projectFilter} onValueChange={handleProjectChange}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="All Projects" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Projects ({tasks?.length || 0})</SelectItem>
+              {projects.map((p) => (
+                <SelectItem key={p.id} value={p.id}>
+                  {p.name} ({tasks?.filter(t => t.projectId === p.id).length || 0})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Button onClick={() => { setEditingTask(null); setTaskFormOpen(true) }}>
+            <Plus className="h-4 w-4 sm:mr-2" />
+            <span className="hidden sm:inline">New Task</span>
+          </Button>
+        </div>
       </div>
       
-      {/* Kanban Board */}
-      <div className="flex-1 overflow-x-auto pb-4">
+      {/* Kanban Board - Desktop: horizontal scroll, Mobile: vertical with collapsible */}
+      
+      {/* Desktop view */}
+      <div className="hidden md:flex flex-1 overflow-x-auto pb-4">
         <div className="flex gap-4 min-w-max h-full">
           {columns.map(column => (
             <div
@@ -166,6 +234,55 @@ export function Kanban() {
             </div>
           ))}
         </div>
+      </div>
+      
+      {/* Mobile view - vertical collapsible columns */}
+      <div className="md:hidden flex-1 overflow-y-auto space-y-3 pb-4">
+        {columns.map(column => {
+          const columnTasks = getTasksByStatus(column.id)
+          const isExpanded = expandedColumns.has(column.id)
+          
+          return (
+            <Card 
+              key={column.id} 
+              className={cn("border-l-4", column.color)}
+            >
+              <CardHeader 
+                className="pb-2 cursor-pointer"
+                onClick={() => toggleColumn(column.id)}
+              >
+                <CardTitle className="text-sm font-medium flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    {isExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    {column.title}
+                  </span>
+                  <Badge variant="secondary">
+                    {columnTasks.length}
+                  </Badge>
+                </CardTitle>
+              </CardHeader>
+              
+              {isExpanded && (
+                <CardContent className="space-y-2 pb-4">
+                  {isLoading ? (
+                    <div className="h-20 bg-muted rounded-lg animate-pulse" />
+                  ) : columnTasks.length > 0 ? (
+                    columnTasks.map(task => (
+                      <KanbanCard
+                        key={task.id}
+                        task={task}
+                        onEdit={handleEditTask}
+                        onDragStart={handleDragStart}
+                      />
+                    ))
+                  ) : (
+                    <p className="text-xs text-muted-foreground text-center py-4">No tasks</p>
+                  )}
+                </CardContent>
+              )}
+            </Card>
+          )
+        })}
       </div>
       
       {/* Task Form Modal */}

@@ -1,5 +1,6 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import { Columns3 } from 'lucide-react'
 import { projects as projectsApi, tasks as tasksApi } from '@/lib/api'
 import { PhaseManager } from '@/components/phases/PhaseManager'
 import { TaskCard } from '@/components/tasks/TaskCard'
@@ -102,11 +103,19 @@ export function ProjectDetail() {
             </div>
           )}
         </div>
-        <div className="text-right">
-          <div className="text-2xl font-bold">{progress}%</div>
-          <div className="text-sm text-muted-foreground">
-            {completedCount} of {totalCount} tasks done
+        <div className="text-right space-y-2">
+          <div>
+            <div className="text-2xl font-bold">{progress}%</div>
+            <div className="text-sm text-muted-foreground">
+              {completedCount} of {totalCount} tasks done
+            </div>
           </div>
+          <Link to={`/kanban?project=${id}`}>
+            <Button variant="outline" size="sm">
+              <Columns3 className="h-4 w-4 mr-2" />
+              Kanban View
+            </Button>
+          </Link>
         </div>
       </div>
 

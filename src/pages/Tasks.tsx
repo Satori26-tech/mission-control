@@ -28,12 +28,29 @@ export function Tasks() {
     refetchInterval: 10000, // Auto-refresh every 10 seconds
   })
   
-  // Filter tasks
+  // Status priority order (lower = show first)
+  const statusOrder: Record<string, number> = {
+    'in-progress': 0,
+    'in-review': 1,
+    'blocked': 2,
+    'todo': 3,
+    'backlog': 4,
+    'completed': 5,
+  }
+  
+  // Filter and sort tasks - in-progress first, completed last
   const filteredTasks = tasks?.filter(task => {
     if (statusFilter !== 'all' && task.status !== statusFilter) return false
     if (priorityFilter !== 'all' && task.priority !== priorityFilter) return false
     if (searchQuery && !task.title.toLowerCase().includes(searchQuery.toLowerCase())) return false
     return true
+  }).sort((a, b) => {
+    // First sort by status priority
+    const statusDiff = (statusOrder[a.status] ?? 4) - (statusOrder[b.status] ?? 4)
+    if (statusDiff !== 0) return statusDiff
+    // Then by priority within same status
+    const priorityOrder: Record<string, number> = { urgent: 0, high: 1, medium: 2, low: 3 }
+    return (priorityOrder[a.priority] ?? 2) - (priorityOrder[b.priority] ?? 2)
   }) || []
   
   const handleEditTask = (task: Task) => {
