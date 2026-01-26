@@ -14,6 +14,7 @@ import { Activity } from '@/pages/Activity'
 import { Settings } from '@/pages/Settings'
 import { ChatPage } from '@/pages/ChatPage'
 import { VoiceSettings } from '@/pages/VoiceSettings'
+import { Knowledge } from '@/pages/Knowledge'
 import { useAuthStore } from '@/stores/authStore'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -146,6 +147,17 @@ function App() {
             <ProtectedRoute>
               <AppLayout>
                 <VoiceSettings />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/knowledge"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <Knowledge />
               </AppLayout>
             </ProtectedRoute>
           }
