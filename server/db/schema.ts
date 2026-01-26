@@ -1,0 +1,102 @@
+import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
+
+export const users = sqliteTable('users', {
+  id: text('id').primaryKey(),
+  email: text('email').unique().notNull(),
+  passwordHash: text('password_hash').notNull(),
+  name: text('name').notNull(),
+  role: text('role').default('user'),
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+  updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
+})
+
+export const projects = sqliteTable('projects', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  description: text('description'),
+  status: text('status').default('active'), // active, on-hold, completed, archived
+  color: text('color'),
+  dueDate: text('due_date'),
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+  updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
+})
+
+export const phases = sqliteTable('phases', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id').references(() => projects.id).notNull(),
+  name: text('name').notNull(),
+  description: text('description'),
+  position: integer('position').default(0),
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+  updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
+})
+
+export const tasks = sqliteTable('tasks', {
+  id: text('id').primaryKey(),
+  title: text('title').notNull(),
+  description: text('description'),
+  status: text('status').default('backlog'), // backlog, todo, in-progress, in-review, blocked, completed
+  priority: text('priority').default('medium'), // low, medium, high, urgent
+  projectId: text('project_id').references(() => projects.id),
+  phaseId: text('phase_id').references(() => phases.id),
+  assignee: text('assignee').default('emma'), // emma, human, sub-agent
+  dueDate: text('due_date'),
+  position: integer('position').default(0),
+  subAgentSession: text('sub_agent_session'),
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+  updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
+})
+
+export const tags = sqliteTable('tags', {
+  id: text('id').primaryKey(),
+  name: text('name').unique().notNull(),
+  color: text('color'),
+})
+
+export const taskTags = sqliteTable('task_tags', {
+  taskId: text('task_id').references(() => tasks.id).notNull(),
+  tagId: text('tag_id').references(() => tags.id).notNull(),
+})
+
+export const taskNotes = sqliteTable('task_notes', {
+  id: text('id').primaryKey(),
+  taskId: text('task_id').references(() => tasks.id).notNull(),
+  content: text('content').notNull(),
+  author: text('author').notNull(), // emma, human, system
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+})
+
+export const activityLog = sqliteTable('activity_log', {
+  id: text('id').primaryKey(),
+  entityType: text('entity_type').notNull(), // task, project
+  entityId: text('entity_id').notNull(),
+  action: text('action').notNull(), // created, updated, deleted, status_changed
+  actor: text('actor').notNull(), // emma, human, system
+  details: text('details'), // JSON
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+})
+
+export const emmaStatus = sqliteTable('emma_status', {
+  id: integer('id').primaryKey(),
+  currentTaskId: text('current_task_id').references(() => tasks.id),
+  status: text('status').default('idle'), // idle, working, waiting, offline
+  statusMessage: text('status_message'),
+  updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
+})
+
+// Alias for generic agent reference
+export const agentStatus = emmaStatus
+
+// Types
+export type User = typeof users.$inferSelect
+export type NewUser = typeof users.$inferInsert
+export type Project = typeof projects.$inferSelect
+export type NewProject = typeof projects.$inferInsert
+export type Phase = typeof phases.$inferSelect
+export type NewPhase = typeof phases.$inferInsert
+export type Task = typeof tasks.$inferSelect
+export type NewTask = typeof tasks.$inferInsert
+export type Tag = typeof tags.$inferSelect
+export type TaskNote = typeof taskNotes.$inferSelect
+export type ActivityLogEntry = typeof activityLog.$inferSelect
+export type EmmaStatusRecord = typeof emmaStatus.$inferSelect
