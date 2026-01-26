@@ -107,7 +107,42 @@ export function initializeDatabase() {
 
     -- Initialize emma_status singleton if not exists
     INSERT OR IGNORE INTO emma_status (id, status) VALUES (1, 'idle');
+
+    CREATE TABLE IF NOT EXISTS chat_messages (
+      id TEXT PRIMARY KEY,
+      session_id TEXT NOT NULL,
+      content TEXT NOT NULL,
+      sender TEXT NOT NULL,
+      status TEXT,
+      metadata TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id);
+
+    -- Add goal/idea columns to projects if they don't exist
+    -- SQLite doesn't support ADD COLUMN IF NOT EXISTS, so we use a pragma check
   `)
+  
+  // Add goal/idea columns to projects table if missing
+  const projectCols = sqlite.pragma('table_info(projects)') as { name: string }[]
+  const projectColNames = projectCols.map(c => c.name)
+  if (!projectColNames.includes('goal')) {
+    sqlite.exec('ALTER TABLE projects ADD COLUMN goal TEXT')
+  }
+  if (!projectColNames.includes('idea')) {
+    sqlite.exec('ALTER TABLE projects ADD COLUMN idea TEXT')
+  }
+  
+  // Add goal/idea columns to phases table if missing
+  const phaseCols = sqlite.pragma('table_info(phases)') as { name: string }[]
+  const phaseColNames = phaseCols.map(c => c.name)
+  if (!phaseColNames.includes('goal')) {
+    sqlite.exec('ALTER TABLE phases ADD COLUMN goal TEXT')
+  }
+  if (!phaseColNames.includes('idea')) {
+    sqlite.exec('ALTER TABLE phases ADD COLUMN idea TEXT')
+  }
   
   console.log('✅ Database initialized')
 }
