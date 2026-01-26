@@ -28,6 +28,8 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
   const [editingPhase, setEditingPhase] = useState<Phase | null>(null)
   const [newPhaseName, setNewPhaseName] = useState('')
   const [newPhaseDesc, setNewPhaseDesc] = useState('')
+  const [newPhaseGoal, setNewPhaseGoal] = useState('')
+  const [newPhaseIdea, setNewPhaseIdea] = useState('')
 
   const { data: phases, isLoading } = useQuery({
     queryKey: ['phases', projectId],
@@ -36,7 +38,7 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
   })
 
   const createMutation = useMutation({
-    mutationFn: (data: { projectId: string; name: string; description?: string }) =>
+    mutationFn: (data: { projectId: string; name: string; description?: string; goal?: string; idea?: string }) =>
       phasesApi.create(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['phases', projectId] })
@@ -44,6 +46,8 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
       setIsCreateOpen(false)
       setNewPhaseName('')
       setNewPhaseDesc('')
+      setNewPhaseGoal('')
+      setNewPhaseIdea('')
     },
     onError: () => toast.error('Failed to create phase'),
   })
@@ -82,6 +86,8 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
       projectId,
       name: newPhaseName.trim(),
       description: newPhaseDesc.trim() || undefined,
+      goal: newPhaseGoal.trim() || undefined,
+      idea: newPhaseIdea.trim() || undefined,
     })
   }
 
@@ -92,6 +98,8 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
       data: {
         name: editingPhase.name,
         description: editingPhase.description,
+        goal: editingPhase.goal,
+        idea: editingPhase.idea,
       },
     })
   }
@@ -174,6 +182,11 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
                           {phase.description}
                         </p>
                       )}
+                      {phase.goal && (
+                        <p className="text-xs text-primary mt-1">
+                          🎯 {phase.goal.length > 80 ? phase.goal.substring(0, 80) + '...' : phase.goal}
+                        </p>
+                      )}
                     </div>
                   </div>
                   <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100">
@@ -206,7 +219,7 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
 
       {/* Create Dialog */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Add Phase to {projectName}</DialogTitle>
           </DialogHeader>
@@ -223,9 +236,27 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
             <div className="space-y-2">
               <Label>Description (optional)</Label>
               <Textarea
-                placeholder="What happens in this phase?"
+                placeholder="Brief description of this phase"
                 value={newPhaseDesc}
                 onChange={(e) => setNewPhaseDesc(e.target.value)}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>🎯 Goal (GISMO)</Label>
+              <Textarea
+                placeholder="2-3 sentences: What do we want to achieve in this phase?"
+                value={newPhaseGoal}
+                onChange={(e) => setNewPhaseGoal(e.target.value)}
+                rows={2}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>💡 Idea (GISMO)</Label>
+              <Textarea
+                placeholder="2-3 paragraphs: Why does this phase matter? What's the approach?"
+                value={newPhaseIdea}
+                onChange={(e) => setNewPhaseIdea(e.target.value)}
+                rows={4}
               />
             </div>
           </div>
@@ -242,7 +273,7 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
 
       {/* Edit Dialog */}
       <Dialog open={!!editingPhase} onOpenChange={() => setEditingPhase(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>Edit Phase</DialogTitle>
           </DialogHeader>
@@ -264,6 +295,28 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
                   onChange={(e) =>
                     setEditingPhase({ ...editingPhase, description: e.target.value })
                   }
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>🎯 Goal (GISMO)</Label>
+                <Textarea
+                  placeholder="2-3 sentences: What do we want to achieve?"
+                  value={editingPhase.goal || ''}
+                  onChange={(e) =>
+                    setEditingPhase({ ...editingPhase, goal: e.target.value })
+                  }
+                  rows={2}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>💡 Idea (GISMO)</Label>
+                <Textarea
+                  placeholder="2-3 paragraphs: Why does this matter? What's the approach?"
+                  value={editingPhase.idea || ''}
+                  onChange={(e) =>
+                    setEditingPhase({ ...editingPhase, idea: e.target.value })
+                  }
+                  rows={4}
                 />
               </div>
             </div>

@@ -88,6 +88,19 @@ export function ProjectDetail() {
               {project.description}
             </p>
           )}
+          {/* GISMO Goal & Idea */}
+          {project.goal && (
+            <div className="mt-4 p-4 bg-muted/50 rounded-lg max-w-2xl">
+              <h3 className="text-sm font-semibold text-primary mb-1">🎯 Goal</h3>
+              <p className="text-sm">{project.goal}</p>
+              {project.idea && (
+                <>
+                  <h3 className="text-sm font-semibold text-primary mt-3 mb-1">💡 Idea</h3>
+                  <p className="text-sm text-muted-foreground whitespace-pre-line">{project.idea}</p>
+                </>
+              )}
+            </div>
+          )}
         </div>
         <div className="text-right">
           <div className="text-2xl font-bold">{progress}%</div>
