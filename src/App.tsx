@@ -12,6 +12,8 @@ import { ProjectDetail } from '@/pages/ProjectDetail'
 import { Kanban } from '@/pages/Kanban'
 import { Activity } from '@/pages/Activity'
 import { Settings } from '@/pages/Settings'
+import { ChatPage } from '@/pages/ChatPage'
+import { VoiceSettings } from '@/pages/VoiceSettings'
 import { useAuthStore } from '@/stores/authStore'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -122,6 +124,28 @@ function App() {
             <ProtectedRoute>
               <AppLayout>
                 <Settings />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/chat"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <ChatPage />
+              </AppLayout>
+            </ProtectedRoute>
+          }
+        />
+        
+        <Route
+          path="/voice-settings"
+          element={
+            <ProtectedRoute>
+              <AppLayout>
+                <VoiceSettings />
               </AppLayout>
             </ProtectedRoute>
           }

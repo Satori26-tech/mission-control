@@ -3,7 +3,7 @@ import {
   LayoutDashboard, 
   FolderKanban, 
   CheckSquare, 
-  Columns3,
+  MessageCircle,
   Settings
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -12,7 +12,7 @@ const navItems = [
   { to: '/', icon: LayoutDashboard, label: 'Home' },
   { to: '/projects', icon: FolderKanban, label: 'Projects' },
   { to: '/tasks', icon: CheckSquare, label: 'Tasks' },
-  { to: '/kanban', icon: Columns3, label: 'Kanban' },
+  { to: '/chat', icon: MessageCircle, label: 'Chat' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 

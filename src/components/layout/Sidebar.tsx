@@ -7,7 +7,8 @@ import {
   Activity, 
   Settings,
   Bot,
-  LogOut
+  LogOut,
+  MessageCircle
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
@@ -17,6 +18,7 @@ const navItems = [
   { to: '/projects', icon: FolderKanban, label: 'Projects' },
   { to: '/tasks', icon: CheckSquare, label: 'Tasks' },
   { to: '/kanban', icon: Columns3, label: 'Kanban' },
+  { to: '/chat', icon: MessageCircle, label: 'Chat' },
   { to: '/activity', icon: Activity, label: 'Activity' },
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
