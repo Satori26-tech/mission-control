@@ -121,7 +121,7 @@ router.get('/usage', optionalAuth, async (req: AuthRequest, res: Response) => {
     // Try to get status from clawdbot CLI
     const { stdout, stderr } = await execAsync('clawdbot status --json 2>/dev/null || clawdbot status 2>/dev/null', {
       timeout: 10000,
-      env: { ...process.env, PATH: process.env.PATH + ':/usr/local/bin:/home/jared/.nvm/versions/node/v22.22.0/bin' }
+      env: { ...process.env, PATH: `${process.env.PATH}:/usr/local/bin` }
     }).catch(() => ({ stdout: '', stderr: '' }))
 
     let usageData: ClaudeUsageData

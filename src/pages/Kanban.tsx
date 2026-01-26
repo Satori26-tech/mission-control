@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { TaskForm } from '@/components/tasks/TaskForm'
 import { tasks as tasksApi } from '@/lib/api'
-import { cn, getStatusLabel, getPriorityLabel } from '@/lib/utils'
+import { cn, getPriorityLabel } from '@/lib/utils'
 import type { Task, TaskStatus } from '@/types'
 import { toast } from 'sonner'
 

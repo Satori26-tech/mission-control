@@ -47,7 +47,12 @@ export function Projects() {
   const queryClient = useQueryClient()
   const [formOpen, setFormOpen] = useState(false)
   const [editingProject, setEditingProject] = useState<Project | null>(null)
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    name: string
+    description: string
+    status: 'active' | 'on-hold' | 'completed' | 'archived'
+    color: string
+  }>({
     name: '',
     description: '',
     status: 'active',
@@ -277,7 +282,7 @@ export function Projects() {
                 <Label>Status</Label>
                 <Select
                   value={formData.status}
-                  onValueChange={(value) => setFormData({ ...formData, status: value })}
+                  onValueChange={(value) => setFormData({ ...formData, status: value as 'active' | 'on-hold' | 'completed' | 'archived' })}
                 >
                   <SelectTrigger>
                     <SelectValue />

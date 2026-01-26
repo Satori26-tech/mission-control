@@ -12,7 +12,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { activity as activityApi } from '@/lib/api'
-import { formatDateTime, formatRelativeTime } from '@/lib/utils'
+import { formatRelativeTime } from '@/lib/utils'
 
 const actionIcons = {
   created: Plus,
@@ -118,9 +118,9 @@ export function Activity() {
                                 <p className="font-medium">
                                   {formatAction(activity.action, activity.entityType, activity.details as Record<string, unknown>)}
                                 </p>
-                                {activity.details?.title && (
+                                {activity.details && typeof activity.details === 'object' && 'title' in activity.details && (
                                   <p className="text-sm text-muted-foreground truncate">
-                                    "{activity.details.title as string}"
+                                    "{String(activity.details.title)}"
                                   </p>
                                 )}
                               </div>

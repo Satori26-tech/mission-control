@@ -18,7 +18,7 @@ async function seed() {
       id: adminId,
       email: 'admin@local',
       passwordHash,
-      name: 'Sir Tater',
+      name: 'Admin',
       role: 'admin',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),

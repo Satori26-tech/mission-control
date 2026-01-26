@@ -1,11 +1,11 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { EmmaStatus } from '@/components/emma/EmmaStatus'
+import { AgentStatus } from '@/components/agent/AgentStatus'
 
 // Mock the API
 vi.mock('@/lib/api', () => ({
-  emma: {
+  agent: {
     getStatus: vi.fn(),
   },
 }))
@@ -24,21 +24,21 @@ const renderWithProviders = (ui: React.ReactElement) => {
   )
 }
 
-describe('EmmaStatus Component', () => {
+describe('AgentStatus Component', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
 
   describe('Loading State', () => {
     it('shows loading skeleton when data is loading', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockImplementation(
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockImplementation(
         () => new Promise(() => {}) // Never resolves
       )
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
-      expect(screen.getByText('Emma Status')).toBeInTheDocument()
+      expect(screen.getByText('Agent Status')).toBeInTheDocument()
       // Check for skeleton elements (animate-pulse class)
       const skeletons = document.querySelectorAll('.animate-pulse')
       expect(skeletons.length).toBeGreaterThan(0)
@@ -47,14 +47,14 @@ describe('EmmaStatus Component', () => {
 
   describe('Idle Status', () => {
     it('displays idle status correctly', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
         statusMessage: 'Ready for tasks',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Idle')).toBeInTheDocument()
@@ -63,13 +63,13 @@ describe('EmmaStatus Component', () => {
     })
 
     it('shows gray indicator for idle status', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         const indicator = document.querySelector('.bg-gray-500')
@@ -80,14 +80,14 @@ describe('EmmaStatus Component', () => {
 
   describe('Working Status', () => {
     it('displays working status correctly', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'working',
         statusMessage: 'Processing tasks',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Working')).toBeInTheDocument()
@@ -96,13 +96,13 @@ describe('EmmaStatus Component', () => {
     })
 
     it('shows green indicator for working status', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'working',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         const indicator = document.querySelector('.bg-green-500')
@@ -111,8 +111,8 @@ describe('EmmaStatus Component', () => {
     })
 
     it('displays current task when working', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'working',
         statusMessage: 'Writing tests',
         currentTask: {
@@ -122,7 +122,7 @@ describe('EmmaStatus Component', () => {
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Currently working on:')).toBeInTheDocument()
@@ -133,14 +133,14 @@ describe('EmmaStatus Component', () => {
 
   describe('Waiting Status', () => {
     it('displays waiting status correctly', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'waiting',
         statusMessage: 'Waiting for approval',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Waiting')).toBeInTheDocument()
@@ -148,13 +148,13 @@ describe('EmmaStatus Component', () => {
     })
 
     it('shows yellow indicator for waiting status', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'waiting',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         const indicator = document.querySelector('.bg-yellow-500')
@@ -165,13 +165,13 @@ describe('EmmaStatus Component', () => {
 
   describe('Offline Status', () => {
     it('displays offline status correctly', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'offline',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Offline')).toBeInTheDocument()
@@ -179,13 +179,13 @@ describe('EmmaStatus Component', () => {
     })
 
     it('shows red indicator for offline status', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'offline',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         const indicator = document.querySelector('.bg-red-500')
@@ -194,10 +194,10 @@ describe('EmmaStatus Component', () => {
     })
 
     it('defaults to offline when status is null', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue(null)
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue(null)
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Offline')).toBeInTheDocument()
@@ -207,16 +207,16 @@ describe('EmmaStatus Component', () => {
 
   describe('Time Display', () => {
     it('shows relative time since update', async () => {
-      const { emma } = await import('@/lib/api')
+      const { agent } = await import('@/lib/api')
       const recentDate = new Date()
       recentDate.setMinutes(recentDate.getMinutes() - 5) // 5 minutes ago
       
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
         updatedAt: recentDate.toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText(/Updated/)).toBeInTheDocument()
@@ -225,28 +225,28 @@ describe('EmmaStatus Component', () => {
   })
 
   describe('Card Structure', () => {
-    it('renders card with Emma Status title', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+    it('renders card with Agent Status title', async () => {
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
-        expect(screen.getByText('Emma Status')).toBeInTheDocument()
+        expect(screen.getByText('Agent Status')).toBeInTheDocument()
       })
     })
 
     it('includes Bot icon in header', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         // Lucide icons have specific class patterns
@@ -258,14 +258,14 @@ describe('EmmaStatus Component', () => {
 
   describe('Status Message', () => {
     it('displays status message when provided', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'working',
         statusMessage: 'Building awesome features',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Building awesome features')).toBeInTheDocument()
@@ -273,13 +273,13 @@ describe('EmmaStatus Component', () => {
     })
 
     it('does not show status message section when not provided', async () => {
-      const { emma } = await import('@/lib/api')
-      ;(emma.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
+      const { agent } = await import('@/lib/api')
+      ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
         updatedAt: new Date().toISOString(),
       })
       
-      renderWithProviders(<EmmaStatus />)
+      renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
         expect(screen.getByText('Idle')).toBeInTheDocument()

@@ -1,8 +1,8 @@
-# Emma Mission Control - Product Requirements Document
+# Mission Control - Product Requirements Document
 
 ## Overview
 
-**Emma Mission Control** is a task and project management dashboard that serves as a command center for coordinating work between a human operator (Sir Tater) and an AI assistant (Emma). It provides visibility into active tasks, project progress, and enables seamless task assignment and tracking.
+**Mission Control** is a task and project management dashboard that serves as a command center for coordinating work between a human operator (the user) and an AI assistant (the AI assistant). It provides visibility into active tasks, project progress, and enables seamless task assignment and tracking.
 
 ## Problem Statement
 
@@ -10,14 +10,14 @@ Currently, task management happens through conversation threads and memory files
 - See all active tasks at a glance
 - Track progress on multi-step projects
 - Provide detailed context for complex tasks
-- Monitor what Emma is actively working on
+- Monitor what the agent is actively working on
 - Coordinate multiple sub-agent workstreams
 
 ## Solution
 
 A modern, responsive web application that provides:
 - Visual dashboard for task/project management
-- Real-time status updates on Emma's work
+- Real-time status updates on the agent's work
 - Detailed context and instructions per task
 - Sub-agent spawning and monitoring
 - Secure remote access via Cloudflare Tunnel
@@ -27,7 +27,7 @@ A modern, responsive web application that provides:
 ## Core Features
 
 ### 1. Dashboard (Home)
-- **Active Work Panel**: What Emma is currently working on
+- **Active Work Panel**: What the agent is currently working on
 - **Task Queue**: Upcoming tasks in priority order
 - **Recent Activity**: Timeline of completed work
 - **Quick Stats**: Tasks completed today/week, active projects, pending items
@@ -69,7 +69,7 @@ A modern, responsive web application that provides:
 - View sub-agent output/results
 - Auto-update task when sub-agent completes
 
-### 6. Emma Status Panel
+### 6. the agent Status Panel
 - Current focus (which task)
 - Recent completions
 - Blockers/waiting items
@@ -77,7 +77,7 @@ A modern, responsive web application that provides:
 
 ### 7. Activity Log
 - Full history of all changes
-- Who made changes (human vs Emma)
+- Who made changes (human vs the agent)
 - Timestamps
 - Filterable by project/task
 
@@ -210,7 +210,7 @@ CREATE TABLE activity_log (
 );
 ```
 
-### Emma Status
+### the agent Status
 ```sql
 CREATE TABLE emma_status (
   id INTEGER PRIMARY KEY CHECK (id = 1), -- singleton
@@ -251,9 +251,9 @@ CREATE TABLE emma_status (
 - `POST /api/tags` - Create tag
 - `DELETE /api/tags/:id` - Delete tag
 
-### Emma
-- `GET /api/emma/status` - Get Emma's current status
-- `PUT /api/emma/status` - Update Emma's status
+### the agent
+- `GET /api/emma/status` - Get the agent's current status
+- `PUT /api/emma/status` - Update the agent's status
 - `POST /api/emma/spawn` - Spawn sub-agent for task
 
 ### Activity
@@ -282,19 +282,19 @@ CREATE TABLE emma_status (
 
 ---
 
-## Integration with Emma (Clawdbot)
+## Integration with the agent (Clawdbot)
 
-### How Emma Interacts
-1. **Heartbeat Check**: Emma checks `/api/tasks?assignee=emma&status=todo` during heartbeats
-2. **Status Updates**: Emma calls `PUT /api/emma/status` when starting/completing work
-3. **Task Notes**: Emma adds notes via `POST /api/tasks/:id/notes` for progress updates
-4. **Completion**: Emma updates task status to `completed` when done
-5. **Sub-agents**: Emma can spawn sub-agents and link them to tasks
+### How the agent Interacts
+1. **Heartbeat Check**: the agent checks `/api/tasks?assignee=emma&status=todo` during heartbeats
+2. **Status Updates**: the agent calls `PUT /api/emma/status` when starting/completing work
+3. **Task Notes**: the agent adds notes via `POST /api/tasks/:id/notes` for progress updates
+4. **Completion**: the agent updates task status to `completed` when done
+5. **Sub-agents**: the agent can spawn sub-agents and link them to tasks
 
 ### Clawdbot Integration Points
-- Emma reads tasks assigned to her
-- Emma updates her status panel
-- Emma logs activity for transparency
+- the agent reads tasks assigned to her
+- the agent updates her status panel
+- the agent logs activity for transparency
 - Sub-agent sessions tracked and linked
 
 ---
@@ -357,7 +357,7 @@ emma-mission-control/
 │   │   │   ├── TaskDetail.tsx
 │   │   │   └── KanbanBoard.tsx
 │   │   └── emma/
-│   │       └── EmmaStatus.tsx
+│   │       └── the agentStatus.tsx
 │   ├── pages/
 │   │   ├── Dashboard.tsx
 │   │   ├── Projects.tsx
@@ -403,8 +403,8 @@ emma-mission-control/
 - [ ] Tags system
 - [ ] Activity log
 
-### Phase 3: Emma Integration
-- [ ] Emma status panel
+### Phase 3: the agent Integration
+- [ ] the agent status panel
 - [ ] Sub-agent spawning
 - [ ] Task notes and updates
 - [ ] Real-time status updates
@@ -420,7 +420,7 @@ emma-mission-control/
 ## Success Metrics
 
 1. **Usability**: Can create and assign a task in under 30 seconds
-2. **Visibility**: Dashboard shows Emma's current work at a glance
+2. **Visibility**: Dashboard shows the agent's current work at a glance
 3. **Reliability**: App runs stably on local machine
 4. **Accessibility**: Fully usable on mobile devices
 5. **Security**: Secure enough for Cloudflare Tunnel exposure
@@ -464,4 +464,4 @@ VITE_API_URL=http://localhost:3847/api
 
 *Document Version: 1.0*
 *Created: January 25, 2026*
-*Author: Emma*
+*Author: the agent*

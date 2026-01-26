@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { tasks as tasksApi } from '@/lib/api'
 import { formatDate, getStatusLabel, getPriorityLabel } from '@/lib/utils'
-import type { Task, TaskStatus } from '@/types'
+import type { Task } from '@/types'
 import { toast } from 'sonner'
 
 interface TaskCardProps {
@@ -30,17 +30,6 @@ export function TaskCard({ task, onEdit }: TaskCardProps) {
     },
     onError: () => {
       toast.error('Failed to delete task')
-    },
-  })
-  
-  const updateStatusMutation = useMutation({
-    mutationFn: (status: TaskStatus) => tasksApi.update(task.id, { status }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['tasks'] })
-      toast.success('Status updated')
-    },
-    onError: () => {
-      toast.error('Failed to update status')
     },
   })
   

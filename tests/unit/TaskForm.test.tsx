@@ -40,7 +40,7 @@ const createTestTask = (overrides: Partial<Task> = {}): Task => ({
   status: 'in-progress',
   priority: 'high',
   projectId: 'proj-1',
-  assignee: 'emma',
+  assignee: 'agent',
   position: 0,
   dueDate: '2026-02-15',
   createdAt: '2026-01-25T00:00:00Z',
@@ -107,7 +107,7 @@ describe('TaskForm Component', () => {
       // Use getAllByText since values appear in both trigger and dropdown options
       expect(screen.getAllByText('Backlog').length).toBeGreaterThan(0)
       expect(screen.getAllByText('Medium').length).toBeGreaterThan(0)
-      expect(screen.getAllByText('Emma').length).toBeGreaterThan(0)
+      expect(screen.getAllByText('Agent').length).toBeGreaterThan(0)
     })
 
     it('shows Create Task button for new task', () => {
@@ -207,7 +207,7 @@ describe('TaskForm Component', () => {
             title: 'Test Task',
             status: 'backlog',
             priority: 'medium',
-            assignee: 'emma',
+            assignee: 'agent',
           })
         )
       })
