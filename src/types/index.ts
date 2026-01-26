@@ -23,6 +23,8 @@ export interface Project {
   status: ProjectStatus
   color?: string
   dueDate?: string
+  codebasePath?: string  // Path to project codebase (e.g., ~/Code/smartshot)
+  contextFiles?: string  // JSON array of key files to read for context
   createdAt: string
   updatedAt: string
   taskCount?: number
@@ -49,6 +51,7 @@ export interface Task {
   id: string
   title: string
   description?: string
+  workingNotes?: string  // Persistent context for AI - findings, approaches tried
   status: TaskStatus
   priority: TaskPriority
   projectId?: string
@@ -57,6 +60,8 @@ export interface Task {
   dueDate?: string
   position: number
   subAgentSession?: string
+  estimatedMinutes?: number
+  actualMinutes?: number
   createdAt: string
   updatedAt: string
   project?: {
@@ -68,6 +73,10 @@ export interface Task {
     position: number
   }
   notes?: TaskNote[]
+  subtasks?: Subtask[]
+  labels?: Label[]
+  dependencies?: TaskDependency[]
+  references?: TaskReference[]
 }
 
 export interface TaskNote {
@@ -76,6 +85,62 @@ export interface TaskNote {
   content: string
   author: string
   createdAt: string
+}
+
+export interface Subtask {
+  id: string
+  taskId: string
+  title: string
+  completed: boolean
+  position: number
+  createdAt: string
+}
+
+export interface Label {
+  id: string
+  name: string
+  color?: string
+}
+
+export interface TaskDependency {
+  id: string
+  taskId: string
+  dependsOnTaskId: string
+  createdAt: string
+  dependsOnTask?: Task
+}
+
+export interface KnowledgeBaseEntry {
+  id: string
+  projectId?: string
+  title: string
+  content: string
+  category?: string
+  tags?: string  // JSON array
+  createdAt: string
+  updatedAt: string
+  project?: Project
+}
+
+export interface TaskReference {
+  id: string
+  taskId: string
+  filePath: string
+  description?: string
+  createdAt: string
+}
+
+export interface TaskContext {
+  task: Task
+  project: Project | null
+  codebasePath: string
+  files: Array<{
+    path: string
+    description: string | null
+    content: string | null
+    error: string | null
+    source: 'task' | 'project'
+  }>
 }
 
 export interface ActivityLogEntry {
