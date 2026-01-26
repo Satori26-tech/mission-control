@@ -1,6 +1,6 @@
 import { Router, Response } from 'express'
 import { db } from '../db/index.js'
-import { projects, tasks, activityLog } from '../db/schema.js'
+import { projects, tasks, activityLog, phases, knowledgeBase } from '../db/schema.js'
 import { eq, sql } from 'drizzle-orm'
 import { v4 as uuid } from 'uuid'
 import { AuthRequest, authMiddleware } from '../middleware/auth.js'
@@ -169,8 +169,10 @@ router.delete('/:id', (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: 'Project not found' })
     }
     
-    // Delete associated tasks first
+    // Delete associated records first (cascade)
     db.delete(tasks).where(eq(tasks.projectId, req.params.id)).run()
+    db.delete(phases).where(eq(phases.projectId, req.params.id)).run()
+    db.delete(knowledgeBase).where(eq(knowledgeBase.projectId, req.params.id)).run()
     
     // Delete project
     db.delete(projects).where(eq(projects.id, req.params.id)).run()
