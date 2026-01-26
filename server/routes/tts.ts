@@ -47,10 +47,10 @@ async function gatewayRPC(method: string, params: any = {}): Promise<any> {
               minProtocol: 3,
               maxProtocol: 3,
               client: {
-                id: 'mission-control-tts',
+                id: 'clawdbot-control-ui',
                 version: '1.0.0',
-                platform: 'nodejs',
-                mode: 'operator',
+                platform: 'linux',
+                mode: 'ui',
               },
               role: 'operator',
               scopes: ['operator.read', 'operator.write'],
