@@ -22,6 +22,7 @@ import labelsRoutes from './routes/labels.js'
 import dependenciesRoutes from './routes/dependencies.js'
 import knowledgeRoutes from './routes/knowledge.js'
 import referencesRoutes from './routes/references.js'
+import sttRoutes from './routes/stt.js'
 import { createChatWebSocketServer, handleChatUpgrade } from './ws/chatProxy.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -93,6 +94,7 @@ app.use('/api/labels', labelsRoutes)
 app.use('/api/dependencies', dependenciesRoutes)
 app.use('/api/knowledge', knowledgeRoutes)
 app.use('/api/references', referencesRoutes)
+app.use('/api/stt', sttRoutes)
 
 // Health check
 app.get('/api/health', (req, res) => {
