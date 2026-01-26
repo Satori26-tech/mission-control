@@ -4,6 +4,8 @@ A modern task and project management dashboard designed for coordinating work be
 
 ![Dashboard Preview](docs/dashboard.png)
 
+![Kanban Board](docs/kanban.png)
+
 ## ✨ Features
 
 ### Core Functionality
