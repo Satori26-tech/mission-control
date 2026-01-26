@@ -1,6 +1,8 @@
 import WebSocket, { WebSocketServer } from 'ws'
 import { IncomingMessage } from 'http'
 import { v4 as uuid } from 'uuid'
+import { verifyToken, JwtPayload } from '../utils/jwt.js'
+import { parse as parseUrl } from 'url'
 
 interface GatewayConfig {
   url: string
@@ -11,7 +13,7 @@ interface ClientConnection {
   ws: WebSocket
   gatewayWs?: WebSocket
   connected: boolean
-  userId?: string
+  user: JwtPayload
 }
 
 const clients = new Map<string, ClientConnection>()
@@ -22,15 +24,49 @@ const defaultGatewayConfig: GatewayConfig = {
   token: process.env.CLAWDBOT_GATEWAY_TOKEN,
 }
 
+/**
+ * Extract and verify JWT from WebSocket connection request
+ * Supports: ?token=xxx query param or Authorization header
+ */
+function authenticateConnection(req: IncomingMessage): JwtPayload | null {
+  // Try query param first
+  const { query } = parseUrl(req.url || '', true)
+  const tokenFromQuery = query.token as string | undefined
+  
+  if (tokenFromQuery) {
+    return verifyToken(tokenFromQuery)
+  }
+  
+  // Try Authorization header
+  const authHeader = req.headers.authorization
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.substring(7)
+    return verifyToken(token)
+  }
+  
+  // Try Sec-WebSocket-Protocol header (browser-friendly auth)
+  const protocols = req.headers['sec-websocket-protocol']
+  if (protocols) {
+    const protocolList = protocols.split(',').map(p => p.trim())
+    const authProtocol = protocolList.find(p => p.startsWith('auth.'))
+    if (authProtocol) {
+      const token = authProtocol.substring(5)
+      return verifyToken(token)
+    }
+  }
+  
+  return null
+}
+
 export function createChatWebSocketServer(): WebSocketServer {
   const wss = new WebSocketServer({ noServer: true })
 
-  wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+  wss.on('connection', (ws: WebSocket, req: IncomingMessage, user: JwtPayload) => {
     const clientId = uuid()
-    const client: ClientConnection = { ws, connected: false }
+    const client: ClientConnection = { ws, connected: false, user }
     clients.set(clientId, client)
 
-    console.log(`[WS] Client ${clientId} connected`)
+    console.log(`[WS] Client ${clientId} connected (user: ${user.email})`)
 
     ws.on('message', async (data: Buffer) => {
       try {
@@ -59,12 +95,39 @@ export function createChatWebSocketServer(): WebSocketServer {
     ws.send(JSON.stringify({
       type: 'welcome',
       clientId,
+      user: { email: user.email, role: user.role },
       gatewayUrl: defaultGatewayConfig.url,
       hasToken: !!defaultGatewayConfig.token,
     }))
   })
 
   return wss
+}
+
+/**
+ * Handle WebSocket upgrade with authentication
+ * Call this from server.on('upgrade') handler
+ */
+export function handleChatUpgrade(
+  wss: WebSocketServer,
+  request: IncomingMessage,
+  socket: any,
+  head: Buffer
+): boolean {
+  const user = authenticateConnection(request)
+  
+  if (!user) {
+    console.log('[WS] Rejecting unauthenticated WebSocket connection')
+    socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n')
+    socket.destroy()
+    return false
+  }
+  
+  wss.handleUpgrade(request, socket, head, (ws) => {
+    wss.emit('connection', ws, request, user)
+  })
+  
+  return true
 }
 
 async function handleClientMessage(clientId: string, message: any) {
@@ -103,7 +166,7 @@ async function connectToGateway(clientId: string, config?: Partial<GatewayConfig
 
   const gatewayConfig = { ...defaultGatewayConfig, ...config }
 
-  console.log(`[WS] Connecting client ${clientId} to gateway at ${gatewayConfig.url}`)
+  console.log(`[WS] Connecting client ${clientId} (${client.user.email}) to gateway at ${gatewayConfig.url}`)
 
   try {
     const gatewayWs = new WebSocket(gatewayConfig.url)
@@ -128,7 +191,7 @@ async function connectToGateway(clientId: string, config?: Partial<GatewayConfig
               client: {
                 id: 'mission-control',
                 version: '1.0.0',
-                platform: 'nodejs',
+                platform: 'linux',
                 mode: 'operator',
               },
               role: 'operator',
@@ -138,7 +201,7 @@ async function connectToGateway(clientId: string, config?: Partial<GatewayConfig
               permissions: {},
               auth: gatewayConfig.token ? { token: gatewayConfig.token } : undefined,
               locale: 'en-US',
-              userAgent: 'mission-control/1.0.0',
+              userAgent: `mission-control/1.0.0 (user:${client.user.email})`,
             },
           }
           gatewayWs.send(JSON.stringify(connectReq))

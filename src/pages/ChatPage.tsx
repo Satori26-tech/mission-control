@@ -1,9 +1,11 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Chat, ConnectionStatus } from '@/components/chat'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { toast } from 'sonner'
 import { useChatHistory } from '@/hooks/useChatHistory'
+import { useAuthStore } from '@/stores/authStore'
 
 const DEFAULT_SESSION_ID = 'default'
 
@@ -21,6 +23,8 @@ function parseMediaFromContent(content: string): { text: string; audioUrl?: stri
 export function ChatPage() {
   const [connectionStatus, setConnectionStatus] = useState<ConnectionStatus>('disconnected')
   const wsRef = useRef<WebSocket | null>(null)
+  const navigate = useNavigate()
+  const { token, user } = useAuthStore()
   
   const {
     messages,
@@ -30,7 +34,20 @@ export function ChatPage() {
     clearMessages,
   } = useChatHistory({ sessionId: DEFAULT_SESSION_ID })
 
+  // Redirect to login if not authenticated
+  useEffect(() => {
+    if (!token) {
+      toast.error('Please log in to access chat')
+      navigate('/login')
+    }
+  }, [token, navigate])
+
   const connect = useCallback(() => {
+    if (!token) {
+      toast.error('Not authenticated')
+      return
+    }
+
     if (wsRef.current) {
       wsRef.current.close()
     }
@@ -38,9 +55,9 @@ export function ChatPage() {
     setConnectionStatus('connecting')
     
     try {
-      // Connect to Mission Control's WebSocket proxy
-      const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/chat`
-      console.log('Connecting to:', wsUrl)
+      // Connect to Mission Control's WebSocket proxy with JWT token
+      const wsUrl = `${window.location.protocol === 'https:' ? 'wss:' : 'ws:'}//${window.location.host}/ws/chat?token=${encodeURIComponent(token)}`
+      console.log('Connecting to WebSocket (authenticated)')
       const socket = new WebSocket(wsUrl)
       
       socket.onopen = () => {
@@ -109,7 +126,7 @@ export function ChatPage() {
       setConnectionStatus('error')
       toast.error('Failed to connect')
     }
-  }, [addMessage, connectionStatus])
+  }, [token, addMessage, connectionStatus])
 
   const handleGatewayMessage = useCallback((msg: any) => {
     // Handle agent events
@@ -256,6 +273,7 @@ export function ChatPage() {
             <p>WebSocket: {wsRef.current ? 'Connected' : 'Disconnected'}</p>
             <p>Messages: {messages.length}</p>
             <p>Session: {DEFAULT_SESSION_ID}</p>
+            <p>User: {user?.email || 'Not authenticated'}</p>
             {loading && <p>Loading history...</p>}
           </div>
         </CardContent>
