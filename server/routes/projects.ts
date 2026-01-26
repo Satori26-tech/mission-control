@@ -61,7 +61,7 @@ router.get('/:id', (req: AuthRequest, res: Response) => {
 // Create project
 router.post('/', (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, goal, idea, status, color, dueDate } = req.body
+    const { name, description, goal, idea, status, color, dueDate, codebasePath, contextFiles } = req.body
     
     if (!name) {
       return res.status(400).json({ error: 'Name is required' })
@@ -69,6 +69,9 @@ router.post('/', (req: AuthRequest, res: Response) => {
     
     const id = uuid()
     const now = new Date().toISOString()
+    
+    // Parse contextFiles if array
+    const contextFilesJson = Array.isArray(contextFiles) ? JSON.stringify(contextFiles) : contextFiles
     
     db.insert(projects).values({
       id,
@@ -79,6 +82,8 @@ router.post('/', (req: AuthRequest, res: Response) => {
       status: status || 'active',
       color,
       dueDate,
+      codebasePath,
+      contextFiles: contextFilesJson,
       createdAt: now,
       updatedAt: now,
     }).run()
@@ -105,13 +110,19 @@ router.post('/', (req: AuthRequest, res: Response) => {
 // Update project
 router.put('/:id', (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, goal, idea, status, color, dueDate } = req.body
+    const { name, description, goal, idea, status, color, dueDate, codebasePath, contextFiles } = req.body
     const now = new Date().toISOString()
     
     const existing = db.select().from(projects).where(eq(projects.id, req.params.id)).get() as any
     
     if (!existing) {
       return res.status(404).json({ error: 'Project not found' })
+    }
+    
+    // Parse contextFiles if array
+    let contextFilesJson = contextFiles
+    if (Array.isArray(contextFiles)) {
+      contextFilesJson = JSON.stringify(contextFiles)
     }
     
     db.update(projects)
@@ -123,6 +134,8 @@ router.put('/:id', (req: AuthRequest, res: Response) => {
         status: status ?? existing.status,
         color: color ?? existing.color,
         dueDate: dueDate ?? existing.dueDate,
+        codebasePath: codebasePath !== undefined ? codebasePath : existing.codebasePath,
+        contextFiles: contextFilesJson !== undefined ? contextFilesJson : existing.contextFiles,
         updatedAt: now,
       })
       .where(eq(projects.id, req.params.id))

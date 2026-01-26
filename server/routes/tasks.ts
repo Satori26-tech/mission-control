@@ -1,7 +1,7 @@
 import { Router, Response } from 'express'
 import { db } from '../db/index.js'
-import { tasks, taskNotes, activityLog, projects, phases } from '../db/schema.js'
-import { eq, and, sql, desc, asc } from 'drizzle-orm'
+import { tasks, taskNotes, activityLog, projects, phases, subtasks, taskDependencies, taskReferences, taskTags } from '../db/schema.js'
+import { eq, and, sql, desc, asc, or } from 'drizzle-orm'
 import { v4 as uuid } from 'uuid'
 import { AuthRequest, authMiddleware } from '../middleware/auth.js'
 
@@ -89,7 +89,7 @@ router.get('/:id', (req: AuthRequest, res: Response) => {
 // Create task
 router.post('/', (req: AuthRequest, res: Response) => {
   try {
-    const { title, description, status, priority, projectId, phaseId, assignee, dueDate } = req.body
+    const { title, description, status, priority, projectId, phaseId, assignee, dueDate, workingNotes, estimatedMinutes } = req.body
     
     if (!title) {
       return res.status(400).json({ error: 'Title is required' })
@@ -107,12 +107,14 @@ router.post('/', (req: AuthRequest, res: Response) => {
       id,
       title,
       description,
+      workingNotes,
       status: status || 'backlog',
       priority: priority || 'medium',
       projectId,
       phaseId,
       assignee: assignee || 'emma',
       dueDate,
+      estimatedMinutes,
       position: (maxPos?.max || 0) + 1,
       createdAt: now,
       updatedAt: now,
@@ -140,7 +142,7 @@ router.post('/', (req: AuthRequest, res: Response) => {
 // Update task
 router.put('/:id', (req: AuthRequest, res: Response) => {
   try {
-    const { title, description, status, priority, projectId, phaseId, assignee, dueDate, position, subAgentSession } = req.body
+    const { title, description, status, priority, projectId, phaseId, assignee, dueDate, position, subAgentSession, workingNotes, estimatedMinutes, actualMinutes } = req.body
     const now = new Date().toISOString()
     
     const existing = db.select().from(tasks).where(eq(tasks.id, req.params.id)).get()
@@ -155,6 +157,7 @@ router.put('/:id', (req: AuthRequest, res: Response) => {
       .set({
         title: title ?? existing.title,
         description: description ?? existing.description,
+        workingNotes: workingNotes !== undefined ? workingNotes : existing.workingNotes,
         status: status ?? existing.status,
         priority: priority ?? existing.priority,
         projectId: projectId !== undefined ? projectId : existing.projectId,
@@ -163,6 +166,8 @@ router.put('/:id', (req: AuthRequest, res: Response) => {
         dueDate: dueDate !== undefined ? dueDate : existing.dueDate,
         position: position ?? existing.position,
         subAgentSession: subAgentSession ?? existing.subAgentSession,
+        estimatedMinutes: estimatedMinutes !== undefined ? estimatedMinutes : existing.estimatedMinutes,
+        actualMinutes: actualMinutes !== undefined ? actualMinutes : existing.actualMinutes,
         updatedAt: now,
       })
       .where(eq(tasks.id, req.params.id))
@@ -201,8 +206,18 @@ router.delete('/:id', (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: 'Task not found' })
     }
     
-    // Delete notes first
+    // Delete related records first
     db.delete(taskNotes).where(eq(taskNotes.taskId, req.params.id)).run()
+    db.delete(subtasks).where(eq(subtasks.taskId, req.params.id)).run()
+    db.delete(taskReferences).where(eq(taskReferences.taskId, req.params.id)).run()
+    db.delete(taskTags).where(eq(taskTags.taskId, req.params.id)).run()
+    // Delete dependencies where this task is involved
+    db.delete(taskDependencies).where(
+      or(
+        eq(taskDependencies.taskId, req.params.id),
+        eq(taskDependencies.dependsOnTaskId, req.params.id)
+      )
+    ).run()
     
     // Delete task
     db.delete(tasks).where(eq(tasks.id, req.params.id)).run()
