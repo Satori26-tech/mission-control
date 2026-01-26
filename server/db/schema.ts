@@ -19,6 +19,8 @@ export const projects = sqliteTable('projects', {
   status: text('status').default('active'), // active, on-hold, completed, archived
   color: text('color'),
   dueDate: text('due_date'),
+  codebasePath: text('codebase_path'), // Path to the project's codebase (e.g., ~/Code/smartshot)
+  contextFiles: text('context_files'), // JSON array of key files to read for context (e.g., ["ARCHITECTURE.md", "README.md"])
   createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
   updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
 })
@@ -39,6 +41,7 @@ export const tasks = sqliteTable('tasks', {
   id: text('id').primaryKey(),
   title: text('title').notNull(),
   description: text('description'),
+  workingNotes: text('working_notes'), // Persistent context for AI - findings, approaches tried, etc.
   status: text('status').default('backlog'), // backlog, todo, in-progress, in-review, blocked, completed
   priority: text('priority').default('medium'), // low, medium, high, urgent
   projectId: text('project_id').references(() => projects.id),
@@ -47,6 +50,8 @@ export const tasks = sqliteTable('tasks', {
   dueDate: text('due_date'),
   position: integer('position').default(0),
   subAgentSession: text('sub_agent_session'),
+  estimatedMinutes: integer('estimated_minutes'), // Time estimate
+  actualMinutes: integer('actual_minutes'), // Actual time spent
   createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
   updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
 })
@@ -67,6 +72,45 @@ export const taskNotes = sqliteTable('task_notes', {
   taskId: text('task_id').references(() => tasks.id).notNull(),
   content: text('content').notNull(),
   author: text('author').notNull(), // emma, human, system
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+})
+
+// Subtasks - checkable items within a task
+export const subtasks = sqliteTable('subtasks', {
+  id: text('id').primaryKey(),
+  taskId: text('task_id').references(() => tasks.id).notNull(),
+  title: text('title').notNull(),
+  completed: integer('completed', { mode: 'boolean' }).default(false),
+  position: integer('position').default(0),
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+})
+
+// Task dependencies - which tasks block other tasks
+export const taskDependencies = sqliteTable('task_dependencies', {
+  id: text('id').primaryKey(),
+  taskId: text('task_id').references(() => tasks.id).notNull(), // The task that is blocked
+  dependsOnTaskId: text('depends_on_task_id').references(() => tasks.id).notNull(), // The blocking task
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+})
+
+// Knowledge base - accumulated project wisdom
+export const knowledgeBase = sqliteTable('knowledge_base', {
+  id: text('id').primaryKey(),
+  projectId: text('project_id').references(() => projects.id), // Optional - can be global
+  title: text('title').notNull(),
+  content: text('content').notNull(), // Markdown content
+  category: text('category'), // architecture, decisions, how-to, reference, etc.
+  tags: text('tags'), // JSON array of tags for searching
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+  updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
+})
+
+// Task references - key files to read for context when working on a task
+export const taskReferences = sqliteTable('task_references', {
+  id: text('id').primaryKey(),
+  taskId: text('task_id').references(() => tasks.id).notNull(),
+  filePath: text('file_path').notNull(), // Relative path from codebase root
+  description: text('description'), // Why this file is relevant
   createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
 })
 
@@ -111,7 +155,17 @@ export type NewPhase = typeof phases.$inferInsert
 export type Task = typeof tasks.$inferSelect
 export type NewTask = typeof tasks.$inferInsert
 export type Tag = typeof tags.$inferSelect
+export type NewTag = typeof tags.$inferInsert
 export type TaskNote = typeof taskNotes.$inferSelect
+export type NewTaskNote = typeof taskNotes.$inferInsert
+export type Subtask = typeof subtasks.$inferSelect
+export type NewSubtask = typeof subtasks.$inferInsert
+export type TaskDependency = typeof taskDependencies.$inferSelect
+export type NewTaskDependency = typeof taskDependencies.$inferInsert
+export type KnowledgeBaseEntry = typeof knowledgeBase.$inferSelect
+export type NewKnowledgeBaseEntry = typeof knowledgeBase.$inferInsert
+export type TaskReference = typeof taskReferences.$inferSelect
+export type NewTaskReference = typeof taskReferences.$inferInsert
 export type ActivityLogEntry = typeof activityLog.$inferSelect
 export type EmmaStatusRecord = typeof emmaStatus.$inferSelect
 export type ChatMessage = typeof chatMessages.$inferSelect

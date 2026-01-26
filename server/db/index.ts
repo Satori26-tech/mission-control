@@ -120,8 +120,53 @@ export function initializeDatabase() {
 
     CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id);
 
-    -- Add goal/idea columns to projects if they don't exist
-    -- SQLite doesn't support ADD COLUMN IF NOT EXISTS, so we use a pragma check
+    -- Subtasks table
+    CREATE TABLE IF NOT EXISTS subtasks (
+      id TEXT PRIMARY KEY,
+      task_id TEXT REFERENCES tasks(id) NOT NULL,
+      title TEXT NOT NULL,
+      completed INTEGER DEFAULT 0,
+      position INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_subtasks_task ON subtasks(task_id);
+
+    -- Task dependencies table
+    CREATE TABLE IF NOT EXISTS task_dependencies (
+      id TEXT PRIMARY KEY,
+      task_id TEXT REFERENCES tasks(id) NOT NULL,
+      depends_on_task_id TEXT REFERENCES tasks(id) NOT NULL,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_task_deps_task ON task_dependencies(task_id);
+    CREATE INDEX IF NOT EXISTS idx_task_deps_depends ON task_dependencies(depends_on_task_id);
+
+    -- Knowledge base table
+    CREATE TABLE IF NOT EXISTS knowledge_base (
+      id TEXT PRIMARY KEY,
+      project_id TEXT REFERENCES projects(id),
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      category TEXT,
+      tags TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_kb_project ON knowledge_base(project_id);
+
+    -- Task references table (key files to read for context)
+    CREATE TABLE IF NOT EXISTS task_references (
+      id TEXT PRIMARY KEY,
+      task_id TEXT REFERENCES tasks(id) NOT NULL,
+      file_path TEXT NOT NULL,
+      description TEXT,
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_task_refs_task ON task_references(task_id);
   `)
   
   // Add goal/idea columns to projects table if missing
@@ -133,6 +178,12 @@ export function initializeDatabase() {
   if (!projectColNames.includes('idea')) {
     sqlite.exec('ALTER TABLE projects ADD COLUMN idea TEXT')
   }
+  if (!projectColNames.includes('codebase_path')) {
+    sqlite.exec('ALTER TABLE projects ADD COLUMN codebase_path TEXT')
+  }
+  if (!projectColNames.includes('context_files')) {
+    sqlite.exec('ALTER TABLE projects ADD COLUMN context_files TEXT')
+  }
   
   // Add goal/idea columns to phases table if missing
   const phaseCols = sqlite.pragma('table_info(phases)') as { name: string }[]
@@ -142,6 +193,19 @@ export function initializeDatabase() {
   }
   if (!phaseColNames.includes('idea')) {
     sqlite.exec('ALTER TABLE phases ADD COLUMN idea TEXT')
+  }
+  
+  // Add new columns to tasks table if missing
+  const taskCols = sqlite.pragma('table_info(tasks)') as { name: string }[]
+  const taskColNames = taskCols.map(c => c.name)
+  if (!taskColNames.includes('working_notes')) {
+    sqlite.exec('ALTER TABLE tasks ADD COLUMN working_notes TEXT')
+  }
+  if (!taskColNames.includes('estimated_minutes')) {
+    sqlite.exec('ALTER TABLE tasks ADD COLUMN estimated_minutes INTEGER')
+  }
+  if (!taskColNames.includes('actual_minutes')) {
+    sqlite.exec('ALTER TABLE tasks ADD COLUMN actual_minutes INTEGER')
   }
   
   console.log('✅ Database initialized')
