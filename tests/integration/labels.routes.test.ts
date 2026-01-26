@@ -24,10 +24,13 @@ describe('Labels Routes', () => {
   })
 
   beforeEach(() => {
-    // Clean up
-    sqlite.exec("DELETE FROM task_tags")
-    sqlite.exec("DELETE FROM tags WHERE name LIKE 'Test%'")
+    // Clean up in correct order (respect foreign keys)
+    sqlite.exec("DELETE FROM task_tags WHERE task_id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM subtasks WHERE task_id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM task_dependencies WHERE task_id LIKE 'test-%' OR depends_on_task_id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM task_references WHERE task_id LIKE 'test-%'")
     sqlite.exec("DELETE FROM tasks WHERE id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM tags WHERE name LIKE 'Test%'")
     
     testTaskId = `test-${uuid()}`
     db.insert(tasks).values({
@@ -41,9 +44,13 @@ describe('Labels Routes', () => {
   })
 
   afterAll(() => {
-    sqlite.exec("DELETE FROM task_tags")
-    sqlite.exec("DELETE FROM tags WHERE name LIKE 'Test%'")
+    // Clean up in correct order (respect foreign keys)
+    sqlite.exec("DELETE FROM task_tags WHERE task_id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM subtasks WHERE task_id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM task_dependencies WHERE task_id LIKE 'test-%' OR depends_on_task_id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM task_references WHERE task_id LIKE 'test-%'")
     sqlite.exec("DELETE FROM tasks WHERE id LIKE 'test-%'")
+    sqlite.exec("DELETE FROM tags WHERE name LIKE 'Test%'")
   })
 
   describe('GET /api/labels', () => {
