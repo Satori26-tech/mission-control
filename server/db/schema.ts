@@ -14,6 +14,8 @@ export const projects = sqliteTable('projects', {
   id: text('id').primaryKey(),
   name: text('name').notNull(),
   description: text('description'),
+  goal: text('goal'), // GISMO: 2-3 sentence goal statement
+  idea: text('idea'), // GISMO: 2-3 paragraph context/vision
   status: text('status').default('active'), // active, on-hold, completed, archived
   color: text('color'),
   dueDate: text('due_date'),
@@ -26,6 +28,8 @@ export const phases = sqliteTable('phases', {
   projectId: text('project_id').references(() => projects.id).notNull(),
   name: text('name').notNull(),
   description: text('description'),
+  goal: text('goal'), // GISMO: 2-3 sentence goal for this phase
+  idea: text('idea'), // GISMO: 2-3 paragraph context for this phase
   position: integer('position').default(0),
   createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
   updatedAt: text('updated_at').default('CURRENT_TIMESTAMP'),
@@ -87,6 +91,16 @@ export const emmaStatus = sqliteTable('emma_status', {
 // Alias for generic agent reference
 export const agentStatus = emmaStatus
 
+export const chatMessages = sqliteTable('chat_messages', {
+  id: text('id').primaryKey(),
+  sessionId: text('session_id').notNull(), // Group messages by session
+  content: text('content').notNull(),
+  sender: text('sender').notNull(), // user, agent, system
+  status: text('status'), // sending, sent, error
+  metadata: text('metadata'), // JSON - for tool calls, etc.
+  createdAt: text('created_at').default('CURRENT_TIMESTAMP'),
+})
+
 // Types
 export type User = typeof users.$inferSelect
 export type NewUser = typeof users.$inferInsert
@@ -100,3 +114,5 @@ export type Tag = typeof tags.$inferSelect
 export type TaskNote = typeof taskNotes.$inferSelect
 export type ActivityLogEntry = typeof activityLog.$inferSelect
 export type EmmaStatusRecord = typeof emmaStatus.$inferSelect
+export type ChatMessage = typeof chatMessages.$inferSelect
+export type NewChatMessage = typeof chatMessages.$inferInsert

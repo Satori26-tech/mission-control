@@ -18,6 +18,8 @@ export interface Project {
   id: string
   name: string
   description?: string
+  goal?: string  // GISMO: 2-3 sentence goal
+  idea?: string  // GISMO: 2-3 paragraph context
   status: ProjectStatus
   color?: string
   dueDate?: string
@@ -34,6 +36,8 @@ export interface Phase {
   projectId: string
   name: string
   description?: string
+  goal?: string  // GISMO: 2-3 sentence goal for this phase
+  idea?: string  // GISMO: 2-3 paragraph context for this phase
   position: number
   createdAt: string
   updatedAt: string
