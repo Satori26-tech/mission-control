@@ -85,6 +85,23 @@ describe('Projects Routes', () => {
       testProjectId = response.body.id
     })
 
+    it('should create a project with goal and idea (GISMO)', async () => {
+      const response = await request(app)
+        .post('/api/projects')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          name: 'Test Project',
+          description: 'A test project',
+          goal: 'Build something amazing in 2-3 sentences.',
+          idea: 'This is the broader context explaining why this project matters and how it fits into the bigger picture.',
+        })
+        .expect(201)
+
+      expect(response.body.goal).toBe('Build something amazing in 2-3 sentences.')
+      expect(response.body.idea).toBe('This is the broader context explaining why this project matters and how it fits into the bigger picture.')
+      testProjectId = response.body.id
+    })
+
     it('should return 400 without name', async () => {
       const response = await request(app)
         .post('/api/projects')
@@ -192,6 +209,20 @@ describe('Projects Routes', () => {
       expect(response.body.name).toBe('Updated Project')
       expect(response.body.description).toBe('Updated description')
       expect(response.body.status).toBe('completed')
+    })
+
+    it('should update project goal and idea (GISMO)', async () => {
+      const response = await request(app)
+        .put(`/api/projects/${testProjectId}`)
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          goal: 'Updated goal statement.',
+          idea: 'Updated idea with more context about the project vision.',
+        })
+        .expect(200)
+
+      expect(response.body.goal).toBe('Updated goal statement.')
+      expect(response.body.idea).toBe('Updated idea with more context about the project vision.')
     })
 
     it('should return 404 for non-existent project', async () => {
