@@ -61,7 +61,7 @@ router.get('/:id', (req: AuthRequest, res: Response) => {
 // Create project
 router.post('/', (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, status, color, dueDate } = req.body
+    const { name, description, goal, idea, status, color, dueDate } = req.body
     
     if (!name) {
       return res.status(400).json({ error: 'Name is required' })
@@ -74,6 +74,8 @@ router.post('/', (req: AuthRequest, res: Response) => {
       id,
       name,
       description,
+      goal,
+      idea,
       status: status || 'active',
       color,
       dueDate,
@@ -103,10 +105,10 @@ router.post('/', (req: AuthRequest, res: Response) => {
 // Update project
 router.put('/:id', (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, status, color, dueDate } = req.body
+    const { name, description, goal, idea, status, color, dueDate } = req.body
     const now = new Date().toISOString()
     
-    const existing = db.select().from(projects).where(eq(projects.id, req.params.id)).get()
+    const existing = db.select().from(projects).where(eq(projects.id, req.params.id)).get() as any
     
     if (!existing) {
       return res.status(404).json({ error: 'Project not found' })
@@ -116,6 +118,8 @@ router.put('/:id', (req: AuthRequest, res: Response) => {
       .set({
         name: name ?? existing.name,
         description: description ?? existing.description,
+        goal: goal ?? existing.goal,
+        idea: idea ?? existing.idea,
         status: status ?? existing.status,
         color: color ?? existing.color,
         dueDate: dueDate ?? existing.dueDate,

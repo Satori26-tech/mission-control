@@ -68,7 +68,7 @@ router.get('/:id', (req: AuthRequest, res: Response) => {
 // Create phase
 router.post('/', (req: AuthRequest, res: Response) => {
   try {
-    const { projectId, name, description } = req.body
+    const { projectId, name, description, goal, idea } = req.body
     
     if (!projectId || !name) {
       return res.status(400).json({ error: 'Project ID and name are required' })
@@ -88,6 +88,8 @@ router.post('/', (req: AuthRequest, res: Response) => {
       projectId,
       name,
       description,
+      goal,
+      idea,
       position: (maxPos?.max || 0) + 1,
       createdAt: now,
       updatedAt: now,
@@ -115,10 +117,10 @@ router.post('/', (req: AuthRequest, res: Response) => {
 // Update phase
 router.put('/:id', (req: AuthRequest, res: Response) => {
   try {
-    const { name, description, position } = req.body
+    const { name, description, goal, idea, position } = req.body
     const now = new Date().toISOString()
     
-    const existing = db.select().from(phases).where(eq(phases.id, req.params.id)).get()
+    const existing = db.select().from(phases).where(eq(phases.id, req.params.id)).get() as any
     
     if (!existing) {
       return res.status(404).json({ error: 'Phase not found' })
@@ -128,6 +130,8 @@ router.put('/:id', (req: AuthRequest, res: Response) => {
       .set({
         name: name ?? existing.name,
         description: description ?? existing.description,
+        goal: goal ?? existing.goal,
+        idea: idea ?? existing.idea,
         position: position ?? existing.position,
         updatedAt: now,
       })
