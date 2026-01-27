@@ -256,6 +256,13 @@ export function useGatewayConnection(options: UseGatewayConnectionOptions) {
 
   // Reconnect when token changes (but not on initial mount)
   useEffect(() => {
+    // If token becomes available and we haven't connected yet, connect now
+    if (token && autoConnect && !hasConnectedOnceRef.current) {
+      hasConnectedOnceRef.current = true
+      connect()
+      return
+    }
+    
     // Skip if this is the initial connection (handled by mount effect)
     if (!hasConnectedOnceRef.current) return
     
