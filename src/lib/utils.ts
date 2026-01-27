@@ -42,24 +42,24 @@ export function formatRelativeTime(date: string | Date): string {
 
 export function getStatusColor(status: string): string {
   const colors: Record<string, string> = {
-    backlog: 'bg-gray-500',
+    backlog: 'bg-zinc-500',
     todo: 'bg-blue-500',
-    'in-progress': 'bg-yellow-500',
-    'in-review': 'bg-purple-500',
+    'in-progress': 'bg-amber-500',
+    'in-review': 'bg-teal-500',
     blocked: 'bg-red-500',
-    completed: 'bg-green-500',
+    completed: 'bg-emerald-500',
   }
-  return colors[status] || 'bg-gray-500'
+  return colors[status] || 'bg-zinc-500'
 }
 
 export function getPriorityColor(priority: string): string {
   const colors: Record<string, string> = {
-    low: 'text-gray-400',
+    low: 'text-zinc-400',
     medium: 'text-blue-400',
-    high: 'text-orange-400',
+    high: 'text-amber-400',
     urgent: 'text-red-400',
   }
-  return colors[priority] || 'text-gray-400'
+  return colors[priority] || 'text-zinc-400'
 }
 
 export function getStatusLabel(status: string): string {
