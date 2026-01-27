@@ -89,10 +89,13 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
     if (completed !== undefined) updates.completed = completed
     if (position !== undefined) updates.position = position
     
-    db.update(subtasks)
-      .set(updates)
-      .where(eq(subtasks.id, id))
-      .run()
+    // Only run update if there are changes
+    if (Object.keys(updates).length > 0) {
+      db.update(subtasks)
+        .set(updates)
+        .where(eq(subtasks.id, id))
+        .run()
+    }
     
     const updated = db.select().from(subtasks).where(eq(subtasks.id, id)).get()
     res.json(updated)

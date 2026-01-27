@@ -114,6 +114,29 @@ router.post('/', (req: AuthRequest, res: Response) => {
   }
 })
 
+// Reorder phases - MUST be before /:id to avoid matching "reorder" as an id
+router.put('/reorder', (req: AuthRequest, res: Response) => {
+  try {
+    const { phaseIds } = req.body
+    
+    if (!Array.isArray(phaseIds)) {
+      return res.status(400).json({ error: 'phaseIds array is required' })
+    }
+    
+    phaseIds.forEach((id: string, index: number) => {
+      db.update(phases)
+        .set({ position: index, updatedAt: new Date().toISOString() })
+        .where(eq(phases.id, id))
+        .run()
+    })
+    
+    res.json({ message: 'Phases reordered' })
+  } catch (error) {
+    console.error('Reorder phases error:', error)
+    res.status(500).json({ error: 'Internal server error' })
+  }
+})
+
 // Update phase
 router.put('/:id', (req: AuthRequest, res: Response) => {
   try {
@@ -189,29 +212,6 @@ router.delete('/:id', (req: AuthRequest, res: Response) => {
     res.json({ message: 'Phase deleted' })
   } catch (error) {
     console.error('Delete phase error:', error)
-    res.status(500).json({ error: 'Internal server error' })
-  }
-})
-
-// Reorder phases
-router.put('/reorder', (req: AuthRequest, res: Response) => {
-  try {
-    const { phaseIds } = req.body
-    
-    if (!Array.isArray(phaseIds)) {
-      return res.status(400).json({ error: 'phaseIds array is required' })
-    }
-    
-    phaseIds.forEach((id: string, index: number) => {
-      db.update(phases)
-        .set({ position: index, updatedAt: new Date().toISOString() })
-        .where(eq(phases.id, id))
-        .run()
-    })
-    
-    res.json({ message: 'Phases reordered' })
-  } catch (error) {
-    console.error('Reorder phases error:', error)
     res.status(500).json({ error: 'Internal server error' })
   }
 })

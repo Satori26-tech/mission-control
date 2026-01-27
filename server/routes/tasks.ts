@@ -52,40 +52,6 @@ router.get('/', (req: AuthRequest, res: Response) => {
   }
 })
 
-// Get single task with notes
-router.get('/:id', (req: AuthRequest, res: Response) => {
-  try {
-    const task = db.select({
-      task: tasks,
-      projectName: projects.name,
-      projectColor: projects.color,
-    })
-      .from(tasks)
-      .leftJoin(projects, eq(tasks.projectId, projects.id))
-      .where(eq(tasks.id, req.params.id))
-      .get()
-    
-    if (!task) {
-      return res.status(404).json({ error: 'Task not found' })
-    }
-    
-    const notes = db.select()
-      .from(taskNotes)
-      .where(eq(taskNotes.taskId, req.params.id))
-      .orderBy(desc(taskNotes.createdAt))
-      .all()
-    
-    res.json({
-      ...task.task,
-      project: task.projectName ? { name: task.projectName, color: task.projectColor } : null,
-      notes,
-    })
-  } catch (error) {
-    console.error('Get task error:', error)
-    res.status(500).json({ error: 'Internal server error' })
-  }
-})
-
 // Create task
 router.post('/', (req: AuthRequest, res: Response) => {
   try {
@@ -135,6 +101,63 @@ router.post('/', (req: AuthRequest, res: Response) => {
     res.status(201).json(task)
   } catch (error) {
     console.error('Create task error:', error)
+    res.status(500).json({ error: 'Internal server error' })
+  }
+})
+
+// Bulk reorder tasks - MUST be before /:id routes to avoid matching 'reorder' as an id
+router.put('/reorder', (req: AuthRequest, res: Response) => {
+  try {
+    const { taskIds } = req.body
+    
+    if (!Array.isArray(taskIds)) {
+      return res.status(400).json({ error: 'taskIds array is required' })
+    }
+    
+    taskIds.forEach((id: string, index: number) => {
+      db.update(tasks)
+        .set({ position: index, updatedAt: new Date().toISOString() })
+        .where(eq(tasks.id, id))
+        .run()
+    })
+    
+    res.json({ message: 'Tasks reordered' })
+  } catch (error) {
+    console.error('Reorder tasks error:', error)
+    res.status(500).json({ error: 'Internal server error' })
+  }
+})
+
+// Get single task with notes
+router.get('/:id', (req: AuthRequest, res: Response) => {
+  try {
+    const task = db.select({
+      task: tasks,
+      projectName: projects.name,
+      projectColor: projects.color,
+    })
+      .from(tasks)
+      .leftJoin(projects, eq(tasks.projectId, projects.id))
+      .where(eq(tasks.id, req.params.id))
+      .get()
+    
+    if (!task) {
+      return res.status(404).json({ error: 'Task not found' })
+    }
+    
+    const notes = db.select()
+      .from(taskNotes)
+      .where(eq(taskNotes.taskId, req.params.id))
+      .orderBy(desc(taskNotes.createdAt))
+      .all()
+    
+    res.json({
+      ...task.task,
+      project: task.projectName ? { name: task.projectName, color: task.projectColor } : null,
+      notes,
+    })
+  } catch (error) {
+    console.error('Get task error:', error)
     res.status(500).json({ error: 'Internal server error' })
   }
 })
@@ -276,29 +299,6 @@ router.post('/:id/notes', (req: AuthRequest, res: Response) => {
     res.status(201).json(note)
   } catch (error) {
     console.error('Add note error:', error)
-    res.status(500).json({ error: 'Internal server error' })
-  }
-})
-
-// Bulk reorder tasks
-router.put('/reorder', (req: AuthRequest, res: Response) => {
-  try {
-    const { taskIds } = req.body
-    
-    if (!Array.isArray(taskIds)) {
-      return res.status(400).json({ error: 'taskIds array is required' })
-    }
-    
-    taskIds.forEach((id: string, index: number) => {
-      db.update(tasks)
-        .set({ position: index, updatedAt: new Date().toISOString() })
-        .where(eq(tasks.id, id))
-        .run()
-    })
-    
-    res.json({ message: 'Tasks reordered' })
-  } catch (error) {
-    console.error('Reorder tasks error:', error)
     res.status(500).json({ error: 'Internal server error' })
   }
 })
