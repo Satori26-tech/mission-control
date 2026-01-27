@@ -24,7 +24,7 @@ AI-powered task management system with real-time agent chat, voice mode, and pro
             | WebSocket Proxy                     |
             v                                     v
     +---------------------+              +---------------------+
-    |   Clawdbot Gateway  |<------------>|   Local TTS/STT     |
+    |   Molty Gateway     |<------------>|   Local TTS/STT     |
     |   (Agent Chat)      |              |   (Whisper/Coqui)   |
     +---------------------+              +---------------------+
 ```
@@ -49,7 +49,7 @@ mission-control/
 │   │   └── schema.ts          # Table definitions
 │   ├── middleware/            # Express middleware
 │   │   └── auth.ts            # JWT authentication
-│   ├── routes/                # API route handlers (17 files)
+│   ├── routes/                # API route handlers (18 files)
 │   │   ├── auth.ts            # Login, register, JWT
 │   │   ├── projects.ts        # Project CRUD
 │   │   ├── phases.ts          # Project phases
@@ -66,7 +66,8 @@ mission-control/
 │   │   ├── agent.ts           # Agent status
 │   │   ├── claude.ts          # Claude API proxy
 │   │   ├── voicePersonalities.ts # TTS voices
-│   │   └── emma.ts            # Emma AI integration
+│   │   ├── emma.ts            # Emma AI integration
+│   │   └── orchestration.ts   # Sub-agent orchestration
 │   ├── utils/                 # Utilities
 │   │   └── jwt.ts             # JWT sign/verify
 │   └── ws/                    # WebSocket
@@ -83,17 +84,18 @@ mission-control/
 │   │   ├── agent/             # Agent status (1 file)
 │   │   ├── phases/            # Phase management (1 file)
 │   │   └── layout/            # Layout components (3 files)
-│   ├── pages/                 # Page components (14 files)
+│   ├── pages/                 # Page components (13 files)
 │   ├── hooks/                 # Custom hooks (4 files)
 │   ├── stores/                # Zustand stores (1 file)
 │   ├── lib/                   # Utilities (3 files)
 │   └── types/                 # TypeScript definitions (1 file)
-├── tests/                     # Test suite (35 files)
+├── tests/                     # Test suite (36 files)
 │   ├── setup.ts               # Test configuration
-│   ├── integration/           # API integration tests (12 files)
-│   ├── unit/                  # Unit tests (14 files)
+│   ├── integration/           # API integration tests (13 files)
+│   ├── unit/                  # Unit tests (13 files)
 │   ├── components/            # Component tests (2 files)
-│   └── e2e/                   # End-to-end tests (7 files)
+│   ├── hooks/                 # Hook tests (1 file)
+│   └── e2e/                   # End-to-end tests (6 files + 1 playwright)
 ├── data/                      # SQLite database files
 ├── certs/                     # SSL certificates (gitignored)
 ├── vite.config.ts             # Vite configuration
@@ -260,15 +262,15 @@ mission-control/
 
 ### WebSocket Chat Proxy (`/ws/chat`)
 
-The WebSocket server acts as an authenticated proxy between the browser and the Clawdbot Gateway.
+The WebSocket server acts as an authenticated proxy between the browser and the Molty Gateway.
 
 ```
 +-------------------------------------------------------------------+
 |                    WEBSOCKET CHAT PROXY                           |
 +-------------------------------------------------------------------+
 |                                                                   |
-|   Browser <--WS--> Mission Control <--WS--> Clawdbot Gateway      |
-|            (auth)    (chatProxy.ts)          (clawdbot daemon)    |
+|   Browser <--WS--> Mission Control <--WS--> Molty Gateway         |
+|            (auth)    (chatProxy.ts)          (molty daemon)       |
 |                                                                   |
 |   Connection Flow:                                                |
 |   1. Client connects with JWT in query param (?token=xxx)         |
@@ -320,7 +322,7 @@ The WebSocket server acts as an authenticated proxy between the browser and the 
 
 ### Summary
 
-The Mission Control database uses **SQLite** with **Drizzle ORM** (better-sqlite3 driver). The schema consists of **13 tables** managing projects, tasks, knowledge, and agent state.
+The Mission Control database uses **SQLite** with **Drizzle ORM** (better-sqlite3 driver). The schema consists of **14 tables** managing projects, tasks, knowledge, and agent state.
 
 ### Entity Relationship Diagram
 
@@ -452,6 +454,8 @@ The Mission Control database uses **SQLite** with **Drizzle ORM** (better-sqlite
 | `Settings.tsx` | `/settings` | User settings and password change |
 | `VoiceSettings.tsx` | `/voice-settings` | TTS/STT configuration and testing |
 | `Login.tsx` | `/login` | Authentication form |
+| `TestMobilePage.tsx` | `/test-mobile` | Mobile testing utilities |
+| `TouchTest.tsx` | `/touch-test` | Touch interaction debugging |
 
 ### Components
 
@@ -510,7 +514,7 @@ Features:
 
 | Hook | Purpose |
 |------|---------|
-| `useGatewayConnection` | WebSocket connection to Clawdbot Gateway with auto-reconnect, ping keepalive |
+| `useGatewayConnection` | WebSocket connection to Molty Gateway with auto-reconnect, ping keepalive |
 | `useVoiceChat` | Voice recording, transcription (STT), and text-to-speech (TTS) |
 | `useChatHistory` | localStorage persistence for chat messages with API sync |
 | `useSpeechToText` | Browser speech recognition wrapper |
@@ -569,11 +573,12 @@ Features:
 
 | Category | Files | ~Tests | Description |
 |----------|-------|--------|-------------|
-| **Unit** | 14 | ~250 | Component logic, stores, utilities, API client |
-| **Integration** | 12 | ~350 | API routes with real database, WebSocket proxy |
+| **Unit** | 13 | ~250 | Component logic, stores, utilities, API client |
+| **Integration** | 13 | ~350 | API routes with real database, WebSocket proxy |
 | **E2E** | 7 | ~120 | Full browser automation via Playwright |
 | **Component** | 2 | ~60 | React component rendering with mocks |
-| **Total** | 35 | ~780 | ~98% pass rate |
+| **Hooks** | 1 | ~20 | Custom hook tests |
+| **Total** | 36 | ~800 | ~98% pass rate |
 
 ### Testing Tools
 
@@ -609,9 +614,9 @@ Features:
 PORT=3847
 NODE_ENV=development
 
-# Clawdbot Gateway
-CLAWDBOT_GATEWAY_URL=ws://127.0.0.1:18789
-CLAWDBOT_GATEWAY_TOKEN=<your-token>
+# Molty Gateway
+MOLTY_GATEWAY_URL=ws://127.0.0.1:18789
+MOLTY_GATEWAY_TOKEN=<your-token>
 
 # CORS (comma-separated origins)
 ALLOWED_ORIGINS=http://localhost:5173,https://localhost:5173
@@ -620,8 +625,8 @@ ALLOWED_ORIGINS=http://localhost:5173,https://localhost:5173
 JWT_SECRET=<generated-secret>
 
 # Voice (Local GPU)
-TTS_SCRIPT=/home/jared/tools/xtts/coqui-tts-for-clawdbot.sh
-WHISPER_SCRIPT=/home/jared/tools/whisper/whisper-for-clawdbot.sh
+TTS_SCRIPT=/usr/local/bin/coqui-tts-for-molty.sh
+WHISPER_SCRIPT=/usr/local/bin/whisper-for-molty.sh
 
 # Database
 DATABASE_URL=./data/mission-control.db
@@ -636,7 +641,7 @@ openssl req -x509 -newkey rsa:2048 \
   -keyout certs/key.pem -out certs/cert.pem \
   -days 365 -nodes \
   -subj "/CN=localhost" \
-  -addext "subjectAltName=DNS:localhost,IP:192.168.1.64"
+  -addext "subjectAltName=DNS:localhost,IP:YOUR_LOCAL_IP"
 ```
 
 Or use Tailscale for automatic HTTPS with valid certificates.
@@ -667,7 +672,7 @@ npm run build
 ## Key Design Decisions
 
 1. **SQLite over PostgreSQL**: Simpler deployment, sufficient for single-user/small team use
-2. **WebSocket Proxy**: Enables browser-based chat with Clawdbot Gateway authentication
+2. **WebSocket Proxy**: Enables browser-based chat with Molty Gateway authentication
 3. **Local TTS/STT**: Privacy-preserving, no external API calls for voice
 4. **localStorage Chat**: 24-hour persistence without server-side storage
 5. **iOS Safari Fixes**: UUID polyfill, touch handlers, HTTPS for microphone
