@@ -3,49 +3,65 @@
 @tailwind utilities;
 
 @layer base {
+  /* Molty Light Theme */
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 0 0% 98%;
+    --foreground: 240 6% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 240 6% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 0 74% 51%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 240 5% 96%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 6% 90%;
+    --input: 240 6% 90%;
+    --ring: 0 74% 51%;
     --radius: 0.5rem;
+
+    /* Molty semantic colors */
+    --molty-accent: 0 100% 68%;
+    --molty-success: 142 71% 45%;
+    --molty-warning: 38 92% 50%;
+    --molty-info: 217 91% 60%;
+    --molty-teal: 173 80% 40%;
   }
 
+  /* Molty Dark Theme */
   .dark {
-    --background: 222 47% 6%;
-    --foreground: 210 40% 98%;
-    --card: 222 47% 8%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222 47% 8%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 142 76% 45%;
+    --background: 225 18% 9%;
+    --foreground: 240 5% 90%;
+    --card: 222 17% 11%;
+    --card-foreground: 240 5% 90%;
+    --popover: 222 17% 11%;
+    --popover-foreground: 240 5% 90%;
+    --primary: 0 100% 68%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
-    --muted-foreground: 215 20% 65%;
-    --accent: 217 33% 17%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217 33% 17%;
-    --input: 217 33% 17%;
-    --ring: 142 76% 45%;
+    --secondary: 224 16% 18%;
+    --secondary-foreground: 240 5% 90%;
+    --muted: 224 16% 18%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 224 16% 18%;
+    --accent-foreground: 240 5% 90%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
+    --ring: 0 100% 68%;
+
+    /* Molty semantic colors */
+    --molty-accent: 0 100% 68%;
+    --molty-success: 142 71% 45%;
+    --molty-warning: 38 92% 50%;
+    --molty-info: 217 91% 60%;
+    --molty-teal: 173 80% 40%;
   }
 }
 
@@ -77,18 +93,18 @@
   @apply bg-muted-foreground/50;
 }
 
-/* Status colors */
-.status-backlog { @apply text-gray-400; }
+/* Molty Status colors */
+.status-backlog { @apply text-zinc-400; }
 .status-todo { @apply text-blue-400; }
-.status-in-progress { @apply text-yellow-400; }
-.status-in-review { @apply text-purple-400; }
+.status-in-progress { @apply text-amber-400; }
+.status-in-review { @apply text-teal-400; }
 .status-blocked { @apply text-red-400; }
-.status-completed { @apply text-green-400; }
+.status-completed { @apply text-emerald-400; }
 
-/* Priority colors */
-.priority-low { @apply text-gray-400; }
+/* Molty Priority colors */
+.priority-low { @apply text-zinc-400; }
 .priority-medium { @apply text-blue-400; }
-.priority-high { @apply text-orange-400; }
+.priority-high { @apply text-amber-400; }
 .priority-urgent { @apply text-red-400; }
 
 /* iOS Safari touch fixes */
