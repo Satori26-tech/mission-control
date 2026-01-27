@@ -76,7 +76,7 @@ app.use(cors({
   },
   credentials: true,
 }))
-app.use(express.json())
+app.use(express.json({ limit: '10mb' })) // Increased for audio data
 
 // API Routes
 app.use('/api/auth', authRoutes)
@@ -100,6 +100,12 @@ app.use('/api/stt', sttRoutes)
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() })
 })
+
+// Serve public files (test pages, etc.) in development
+if (NODE_ENV === 'development') {
+  const publicPath = path.join(__dirname, '../public')
+  app.use('/public', express.static(publicPath))
+}
 
 // Serve static files in production
 if (NODE_ENV === 'production') {

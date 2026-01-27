@@ -1,13 +1,21 @@
-import { Router } from 'express'
+import { Router, Response } from 'express'
+import { AuthRequest, authMiddleware } from '../middleware/auth.js'
 import WebSocket from 'ws'
 import { v4 as uuid } from 'uuid'
-import { authMiddleware } from '../middleware/auth.js'
+import { exec } from 'child_process'
+import { promisify } from 'util'
+import { readFile, unlink } from 'fs/promises'
+import path from 'path'
 
+const execAsync = promisify(exec)
 const router = Router()
 
 // Gateway WebSocket configuration
 const GATEWAY_URL = process.env.CLAWDBOT_GATEWAY_URL || 'ws://127.0.0.1:18789'
 const GATEWAY_TOKEN = process.env.CLAWDBOT_GATEWAY_TOKEN
+
+// Local TTS configuration
+const TTS_SCRIPT = process.env.TTS_SCRIPT || '/home/jared/tools/xtts/coqui-tts-for-clawdbot.sh'
 
 interface GatewayResponse {
   type: string
@@ -105,78 +113,103 @@ async function gatewayRPC(method: string, params: any = {}): Promise<any> {
   })
 }
 
+router.use(authMiddleware)
+
 // Get TTS status
-router.get('/status', authMiddleware, async (req, res) => {
+router.get('/status', async (req: AuthRequest, res: Response) => {
   try {
-    const status = await gatewayRPC('tts.status')
-    res.json(status)
+    // Check local TTS script
+    let localEnabled = false
+    try {
+      const { stdout } = await execAsync(`test -x "${TTS_SCRIPT}" && echo "ok"`)
+      localEnabled = stdout.trim() === 'ok'
+    } catch {
+      localEnabled = false
+    }
+
+    res.json({
+      local: {
+        enabled: localEnabled,
+        script: TTS_SCRIPT,
+        provider: 'coqui-xtts'
+      }
+    })
   } catch (error: any) {
     console.error('TTS status error:', error)
     res.status(500).json({ error: error.message || 'Failed to get TTS status' })
   }
 })
 
-// Get available providers
-router.get('/providers', authMiddleware, async (req, res) => {
+// Convert text to speech using local Coqui XTTS
+router.post('/convert', async (req: AuthRequest, res: Response) => {
   try {
-    const providers = await gatewayRPC('tts.providers')
-    res.json(providers)
-  } catch (error: any) {
-    console.error('TTS providers error:', error)
-    res.status(500).json({ error: error.message || 'Failed to get TTS providers' })
-  }
-})
-
-// Enable TTS
-router.post('/enable', authMiddleware, async (req, res) => {
-  try {
-    const result = await gatewayRPC('tts.enable', req.body)
-    res.json(result)
-  } catch (error: any) {
-    console.error('TTS enable error:', error)
-    res.status(500).json({ error: error.message || 'Failed to enable TTS' })
-  }
-})
-
-// Disable TTS
-router.post('/disable', authMiddleware, async (req, res) => {
-  try {
-    const result = await gatewayRPC('tts.disable')
-    res.json(result)
-  } catch (error: any) {
-    console.error('TTS disable error:', error)
-    res.status(500).json({ error: error.message || 'Failed to disable TTS' })
-  }
-})
-
-// Set TTS provider
-router.post('/provider', authMiddleware, async (req, res) => {
-  try {
-    const { provider } = req.body
-    if (!provider) {
-      return res.status(400).json({ error: 'Provider is required' })
-    }
-    const result = await gatewayRPC('tts.setProvider', { provider })
-    res.json(result)
-  } catch (error: any) {
-    console.error('TTS setProvider error:', error)
-    res.status(500).json({ error: error.message || 'Failed to set TTS provider' })
-  }
-})
-
-// Convert text to speech
-router.post('/convert', authMiddleware, async (req, res) => {
-  try {
-    const { text, options } = req.body
+    const { text } = req.body
     if (!text) {
       return res.status(400).json({ error: 'Text is required' })
     }
     
-    const result = await gatewayRPC('tts.convert', { text, ...options })
-    res.json(result)
+    // Run Coqui TTS script
+    const { stdout, stderr } = await execAsync(`"${TTS_SCRIPT}" "${text.replace(/"/g, '\\"')}"`, {
+      timeout: 60000, // 1 minute timeout
+    })
+    
+    const outputPath = stdout.trim()
+    
+    if (!outputPath || !outputPath.startsWith('/')) {
+      console.error('TTS error:', stderr)
+      return res.status(500).json({ error: 'TTS generation failed' })
+    }
+    
+    // Read the audio file and return as base64
+    const audioBuffer = await readFile(outputPath)
+    const base64Audio = audioBuffer.toString('base64')
+    
+    // Clean up temp file
+    await unlink(outputPath).catch(() => {})
+    
+    res.json({
+      audio: base64Audio,
+      mimeType: 'audio/wav',
+      provider: 'coqui-xtts'
+    })
   } catch (error: any) {
     console.error('TTS convert error:', error)
     res.status(500).json({ error: error.message || 'Failed to convert text to speech' })
+  }
+})
+
+// Stream audio file directly
+router.post('/speak', async (req: AuthRequest, res: Response) => {
+  try {
+    const { text } = req.body
+    if (!text) {
+      return res.status(400).json({ error: 'Text is required' })
+    }
+    
+    // Run Coqui TTS script
+    const { stdout, stderr } = await execAsync(`"${TTS_SCRIPT}" "${text.replace(/"/g, '\\"')}"`, {
+      timeout: 60000,
+    })
+    
+    const outputPath = stdout.trim()
+    
+    if (!outputPath || !outputPath.startsWith('/')) {
+      console.error('TTS error:', stderr)
+      return res.status(500).json({ error: 'TTS generation failed' })
+    }
+    
+    // Stream the audio file
+    const audioBuffer = await readFile(outputPath)
+    
+    res.setHeader('Content-Type', 'audio/wav')
+    res.setHeader('Content-Length', audioBuffer.length)
+    res.send(audioBuffer)
+    
+    // Clean up temp file after sending
+    await unlink(outputPath).catch(() => {})
+  } catch (error: any) {
+    console.error('TTS speak error:', error)
+    res.status(500).json({ error: error.message || 'Failed to generate speech' })
   }
 })
 
