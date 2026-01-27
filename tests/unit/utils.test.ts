@@ -65,7 +65,7 @@ describe('formatRelativeTime', () => {
 
 describe('getStatusColor', () => {
   it('returns correct color for backlog', () => {
-    expect(getStatusColor('backlog')).toBe('bg-gray-500')
+    expect(getStatusColor('backlog')).toBe('bg-zinc-500')
   })
 
   it('returns correct color for todo', () => {
@@ -73,21 +73,21 @@ describe('getStatusColor', () => {
   })
 
   it('returns correct color for in-progress', () => {
-    expect(getStatusColor('in-progress')).toBe('bg-yellow-500')
+    expect(getStatusColor('in-progress')).toBe('bg-amber-500')
   })
 
   it('returns correct color for completed', () => {
-    expect(getStatusColor('completed')).toBe('bg-green-500')
+    expect(getStatusColor('completed')).toBe('bg-emerald-500')
   })
 
   it('returns default for unknown status', () => {
-    expect(getStatusColor('unknown')).toBe('bg-gray-500')
+    expect(getStatusColor('unknown')).toBe('bg-zinc-500')
   })
 })
 
 describe('getPriorityColor', () => {
   it('returns correct color for low', () => {
-    expect(getPriorityColor('low')).toBe('text-gray-400')
+    expect(getPriorityColor('low')).toBe('text-zinc-400')
   })
 
   it('returns correct color for urgent', () => {

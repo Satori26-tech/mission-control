@@ -62,7 +62,7 @@ describe('AgentStatus Component', () => {
       expect(screen.getByText('Ready for tasks')).toBeInTheDocument()
     })
 
-    it('shows gray indicator for idle status', async () => {
+    it('shows zinc indicator for idle status', async () => {
       const { agent } = await import('@/lib/api')
       ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'idle',
@@ -72,7 +72,7 @@ describe('AgentStatus Component', () => {
       renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
-        const indicator = document.querySelector('.bg-gray-500')
+        const indicator = document.querySelector('.bg-zinc-500')
         expect(indicator).toBeInTheDocument()
       })
     })
@@ -95,7 +95,7 @@ describe('AgentStatus Component', () => {
       expect(screen.getByText('Processing tasks')).toBeInTheDocument()
     })
 
-    it('shows green indicator for working status', async () => {
+    it('shows emerald indicator for working status', async () => {
       const { agent } = await import('@/lib/api')
       ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'working',
@@ -105,7 +105,7 @@ describe('AgentStatus Component', () => {
       renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
-        const indicator = document.querySelector('.bg-green-500')
+        const indicator = document.querySelector('.bg-emerald-500')
         expect(indicator).toBeInTheDocument()
       })
     })
@@ -147,7 +147,7 @@ describe('AgentStatus Component', () => {
       })
     })
 
-    it('shows yellow indicator for waiting status', async () => {
+    it('shows amber indicator for waiting status', async () => {
       const { agent } = await import('@/lib/api')
       ;(agent.getStatus as ReturnType<typeof vi.fn>).mockResolvedValue({
         status: 'waiting',
@@ -157,7 +157,7 @@ describe('AgentStatus Component', () => {
       renderWithProviders(<AgentStatus />)
       
       await waitFor(() => {
-        const indicator = document.querySelector('.bg-yellow-500')
+        const indicator = document.querySelector('.bg-amber-500')
         expect(indicator).toBeInTheDocument()
       })
     })

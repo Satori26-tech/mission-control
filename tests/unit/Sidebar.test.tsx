@@ -40,12 +40,13 @@ describe('Sidebar Component', () => {
     it('renders navigation links with correct hrefs', () => {
       renderWithRouter(<Sidebar />)
 
-      expect(screen.getByRole('link', { name: /dashboard/i })).toHaveAttribute('href', '/')
-      expect(screen.getByRole('link', { name: /projects/i })).toHaveAttribute('href', '/projects')
-      expect(screen.getByRole('link', { name: /tasks/i })).toHaveAttribute('href', '/tasks')
-      expect(screen.getByRole('link', { name: /kanban/i })).toHaveAttribute('href', '/kanban')
-      expect(screen.getByRole('link', { name: /activity/i })).toHaveAttribute('href', '/activity')
-      expect(screen.getByRole('link', { name: /settings/i })).toHaveAttribute('href', '/settings')
+      // Use exact text matching to avoid conflicts with external links like "Molty Dashboard"
+      expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
+      expect(screen.getByRole('link', { name: /^projects$/i })).toHaveAttribute('href', '/projects')
+      expect(screen.getByRole('link', { name: /^tasks$/i })).toHaveAttribute('href', '/tasks')
+      expect(screen.getByRole('link', { name: /^kanban$/i })).toHaveAttribute('href', '/kanban')
+      expect(screen.getByRole('link', { name: /^activity$/i })).toHaveAttribute('href', '/activity')
+      expect(screen.getByRole('link', { name: /^settings$/i })).toHaveAttribute('href', '/settings')
     })
   })
 
@@ -53,7 +54,7 @@ describe('Sidebar Component', () => {
     it('highlights Dashboard when on root path', () => {
       renderWithRouter(<Sidebar />, '/')
 
-      const dashboardLink = screen.getByRole('link', { name: /dashboard/i })
+      const dashboardLink = screen.getByRole('link', { name: 'Dashboard' })
       expect(dashboardLink).toHaveClass('bg-primary')
     })
 
