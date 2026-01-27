@@ -26,7 +26,7 @@ export function ChatMessage({ content, sender, timestamp, status, audioUrl }: Ch
           'max-w-[80%] rounded-lg px-4 py-2',
           isUser && 'bg-primary text-primary-foreground',
           sender === 'agent' && 'bg-muted',
-          isSystem && 'bg-yellow-500/20 text-yellow-500 text-sm italic'
+          isSystem && 'bg-amber-500/20 text-amber-400 text-sm italic'
         )}
       >
         {/* Sender label */}

@@ -172,7 +172,7 @@ export function PhaseManager({ projectId, projectName }: PhaseManagerProps) {
                           {phase.taskCount || 0} tasks
                         </Badge>
                         {phase.completedCount ? (
-                          <Badge variant="outline" className="text-xs text-green-500">
+                          <Badge variant="outline" className="text-xs text-emerald-400">
                             {phase.completedCount} done
                           </Badge>
                         ) : null}

@@ -6,9 +6,9 @@ import { agent } from '@/lib/api'
 import { formatRelativeTime } from '@/lib/utils'
 
 const statusConfig = {
-  idle: { label: 'Idle', color: 'bg-gray-500', icon: Clock },
-  working: { label: 'Working', color: 'bg-green-500', icon: Activity },
-  waiting: { label: 'Waiting', color: 'bg-yellow-500', icon: Clock },
+  idle: { label: 'Idle', color: 'bg-zinc-500', icon: Clock },
+  working: { label: 'Working', color: 'bg-emerald-500', icon: Activity },
+  waiting: { label: 'Waiting', color: 'bg-amber-500', icon: Clock },
   offline: { label: 'Offline', color: 'bg-red-500', icon: AlertCircle },
 }
 

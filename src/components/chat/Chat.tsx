@@ -19,9 +19,9 @@ interface ChatProps {
 }
 
 const statusConfig: Record<ConnectionStatus, { color: string; label: string }> = {
-  disconnected: { color: 'bg-gray-500', label: 'Disconnected' },
-  connecting: { color: 'bg-yellow-500 animate-pulse', label: 'Connecting...' },
-  connected: { color: 'bg-green-500', label: 'Connected' },
+  disconnected: { color: 'bg-zinc-500', label: 'Disconnected' },
+  connecting: { color: 'bg-amber-500 animate-pulse', label: 'Connecting...' },
+  connected: { color: 'bg-emerald-500', label: 'Connected' },
   error: { color: 'bg-red-500', label: 'Error' },
 }
 
