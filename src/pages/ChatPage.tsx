@@ -24,15 +24,67 @@ function extractText(message: any): string {
   return ''
 }
 
+// Storage key for persistent chat history (24 hour sessions)
+const CHAT_STORAGE_KEY = 'mission-control-chat-history'
+const CHAT_EXPIRY_HOURS = 24
+
+interface StoredChat {
+  messages: ChatMessageProps[]
+  timestamp: number
+}
+
+function loadChatHistory(): ChatMessageProps[] {
+  try {
+    const stored = localStorage.getItem(CHAT_STORAGE_KEY)
+    if (!stored) return []
+    
+    const data: StoredChat = JSON.parse(stored)
+    const ageHours = (Date.now() - data.timestamp) / (1000 * 60 * 60)
+    
+    // Expire after 24 hours
+    if (ageHours > CHAT_EXPIRY_HOURS) {
+      localStorage.removeItem(CHAT_STORAGE_KEY)
+      return []
+    }
+    
+    // Restore Date objects
+    return data.messages.map(msg => ({
+      ...msg,
+      timestamp: new Date(msg.timestamp)
+    }))
+  } catch {
+    return []
+  }
+}
+
+function saveChatHistory(messages: ChatMessageProps[]) {
+  try {
+    const data: StoredChat = {
+      messages,
+      timestamp: Date.now()
+    }
+    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(data))
+  } catch (e) {
+    console.warn('Failed to save chat history:', e)
+  }
+}
+
 export function ChatPage() {
   const navigate = useNavigate()
   const { token, user } = useAuthStore()
   
-  // Chat state
-  const [messages, setMessages] = useState<ChatMessageProps[]>([])
+  // Chat state - initialize from localStorage
+  const [messages, setMessages] = useState<ChatMessageProps[]>(() => loadChatHistory())
   const [streamingContent, setStreamingContent] = useState('')
   const [hasShownConnected, setHasShownConnected] = useState(false)
   const lastRunIdRef = useRef<string | null>(null) // Dedupe final messages
+  
+  // Persist messages to localStorage when they change
+  useEffect(() => {
+    if (messages.length > 0) {
+      saveChatHistory(messages)
+    }
+  }, [messages])
 
   // Redirect if not authenticated
   useEffect(() => {
@@ -169,10 +221,11 @@ export function ChatPage() {
     }
   }, [isConnected, addMessage, send])
 
-  // Clear chat history
+  // Clear chat history (including localStorage)
   const handleClear = useCallback(() => {
     setMessages([])
     setStreamingContent('')
+    localStorage.removeItem(CHAT_STORAGE_KEY)
   }, [])
 
   if (!token) return null
