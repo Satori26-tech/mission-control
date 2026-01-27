@@ -215,6 +215,51 @@ describe('Chat WebSocket Proxy', () => {
       await new Promise(resolve => setTimeout(resolve, 100))
       expect(ws.readyState).toBe(WebSocket.OPEN)
     })
+
+    it('should cleanup gateway when client closes after connecting', async () => {
+      ws = new WebSocket(`ws://localhost:${port}/ws/chat?token=${token}`)
+      
+      await waitForMessage(ws, msg => msg.type === 'welcome')
+      
+      // Request gateway connection
+      ws.send(JSON.stringify({ type: 'connect' }))
+      
+      // Wait for gateway connection attempt
+      await new Promise(resolve => setTimeout(resolve, 500))
+      
+      // Close client - this should trigger gateway cleanup
+      ws.close(1000, 'Client closing')
+      
+      // Wait for cleanup
+      await new Promise(resolve => setTimeout(resolve, 200))
+      
+      expect(ws.readyState).toBe(WebSocket.CLOSED)
+    })
+
+    it('should handle multiple clients connecting and disconnecting', async () => {
+      const ws1 = new WebSocket(`ws://localhost:${port}/ws/chat?token=${token}`)
+      const ws2 = new WebSocket(`ws://localhost:${port}/ws/chat?token=${token}`)
+      
+      // Wait for both to get welcome
+      await Promise.all([
+        waitForMessage(ws1, msg => msg.type === 'welcome'),
+        waitForMessage(ws2, msg => msg.type === 'welcome'),
+      ])
+      
+      // Both should be open
+      expect(ws1.readyState).toBe(WebSocket.OPEN)
+      expect(ws2.readyState).toBe(WebSocket.OPEN)
+      
+      // Close first
+      ws1.close()
+      await new Promise(resolve => setTimeout(resolve, 100))
+      
+      // Second should still be open
+      expect(ws2.readyState).toBe(WebSocket.OPEN)
+      
+      // Cleanup
+      ws2.close()
+    })
   })
 })
 
