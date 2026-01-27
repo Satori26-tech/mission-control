@@ -3,6 +3,7 @@ import { AuthRequest, authMiddleware } from '../middleware/auth.js'
 import { exec } from 'child_process'
 import { promisify } from 'util'
 import { writeFile, unlink } from 'fs/promises'
+import { existsSync } from 'fs'
 import { v4 as uuid } from 'uuid'
 import path from 'path'
 import os from 'os'
@@ -27,31 +28,56 @@ router.post('/transcribe', async (req: AuthRequest, res: Response) => {
     
     // Decode base64 and save to temp file
     const audioBuffer = Buffer.from(audio, 'base64')
-    const tempFile = path.join(os.tmpdir(), `stt-${uuid()}.webm`)
+    const ext = mimeType?.includes('mp4') ? 'mp4' : mimeType?.includes('wav') ? 'wav' : 'webm'
+    const tempFile = path.join(os.tmpdir(), `stt-${uuid()}.${ext}`)
+    const wavFile = path.join(os.tmpdir(), `stt-${uuid()}.wav`)
+    
+    console.log(`[STT] Processing audio: ${audioBuffer.length} bytes, mimeType: ${mimeType}, file: ${tempFile}`)
     
     await writeFile(tempFile, audioBuffer)
     
+    // Convert to WAV for better whisper compatibility (especially for webm from iOS Safari)
     try {
+      await execAsync(`ffmpeg -i "${tempFile}" -ar 16000 -ac 1 "${wavFile}" -y 2>/dev/null`)
+      console.log(`[STT] Converted to WAV: ${wavFile}`)
+      await unlink(tempFile).catch(() => {})
+    } catch (convErr) {
+      console.log(`[STT] FFmpeg conversion failed, using original file`)
+      // If conversion fails, continue with original file
+    }
+    
+    try {
+      // Use WAV file if conversion succeeded, otherwise original
+      const audioFile = existsSync(wavFile) ? wavFile : tempFile
+      
       // Run whisper
-      const { stdout, stderr } = await execAsync(`${WHISPER_SCRIPT} "${tempFile}"`, {
+      console.log(`[STT] Running whisper script: ${WHISPER_SCRIPT} "${audioFile}"`)
+      const { stdout, stderr } = await execAsync(`${WHISPER_SCRIPT} "${audioFile}"`, {
         timeout: 120000, // 2 minute timeout
-        env: { ...process.env, CUDA_VISIBLE_DEVICES: '' }
       })
       
-      // Clean up temp file
+      console.log(`[STT] Whisper stdout: ${stdout.slice(0, 200)}`)
+      if (stderr) console.log(`[STT] Whisper stderr: ${stderr.slice(0, 200)}`)
+      
+      // Clean up temp files
       await unlink(tempFile).catch(() => {})
+      await unlink(wavFile).catch(() => {})
       
       const transcript = stdout.trim()
       
       if (!transcript) {
+        console.log('[STT] Empty transcript returned')
         return res.status(400).json({ error: 'Could not transcribe audio' })
       }
       
+      console.log(`[STT] Transcript: ${transcript.slice(0, 100)}...`)
       res.json({ transcript })
     } catch (execError: any) {
-      // Clean up temp file on error
+      // Clean up temp files on error
       await unlink(tempFile).catch(() => {})
-      console.error('Whisper error:', execError)
+      await unlink(wavFile).catch(() => {})
+      console.error('[STT] Whisper error:', execError.message)
+      if (execError.stderr) console.error('[STT] Whisper stderr:', execError.stderr)
       res.status(500).json({ error: 'Transcription failed', details: execError.message })
     }
   } catch (error: any) {

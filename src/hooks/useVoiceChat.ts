@@ -34,6 +34,7 @@ export function useVoiceChat({
   const audioChunksRef = useRef<Blob[]>([])
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
+  const mimeTypeRef = useRef<string>('audio/webm')
   
   const toggleVoiceMode = useCallback(() => {
     // Check if voice mode can be enabled (requires secure context for microphone)
@@ -66,9 +67,21 @@ export function useVoiceChat({
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       streamRef.current = stream
       
-      const mediaRecorder = new MediaRecorder(stream, {
-        mimeType: 'audio/webm;codecs=opus',
-      })
+      // Detect best supported audio format (iOS Safari uses mp4, others use webm)
+      let mimeType = 'audio/webm;codecs=opus'
+      if (!MediaRecorder.isTypeSupported(mimeType)) {
+        mimeType = 'audio/mp4'
+        if (!MediaRecorder.isTypeSupported(mimeType)) {
+          mimeType = 'audio/wav'
+          if (!MediaRecorder.isTypeSupported(mimeType)) {
+            mimeType = '' // Let browser choose default
+          }
+        }
+      }
+      console.log('[VoiceChat] Using mimeType:', mimeType || 'browser default')
+      mimeTypeRef.current = mimeType || 'audio/webm'
+      
+      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
       
       mediaRecorder.ondataavailable = (event) => {
         if (event.data.size > 0) {
@@ -77,7 +90,7 @@ export function useVoiceChat({
       }
       
       mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' })
+        const audioBlob = new Blob(audioChunksRef.current, { type: mimeTypeRef.current })
         setIsRecording(false)
         
         // Stop all tracks
@@ -126,12 +139,14 @@ export function useVoiceChat({
         headers['Authorization'] = `Bearer ${authToken}`
       }
       
+      console.log('[VoiceChat] Transcribing audio, mimeType:', mimeTypeRef.current, 'size:', audioBlob.size)
+      
       const response = await fetch('/api/stt/transcribe', {
         method: 'POST',
         headers,
         body: JSON.stringify({
           audio: base64Audio,
-          mimeType: 'audio/webm',
+          mimeType: mimeTypeRef.current,
         }),
       })
       
