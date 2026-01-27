@@ -2,9 +2,9 @@
 
 ## Overview
 
-Clawdbot Gateway already has comprehensive TTS (Text-to-Speech) support with multiple providers. Mission Control needs to integrate with this existing system rather than implementing TTS directly.
+Molty Gateway already has comprehensive TTS (Text-to-Speech) support with multiple providers. Mission Control needs to integrate with this existing system rather than implementing TTS directly.
 
-## Clawdbot TTS Support
+## Molty TTS Support
 
 ### Supported Providers
 1. **ElevenLabs** - Premium quality, voice cloning, multilingual
@@ -12,8 +12,8 @@ Clawdbot Gateway already has comprehensive TTS (Text-to-Speech) support with mul
 3. **Edge TTS** - Free, no API key required (default fallback)
 
 ### Configuration Location
-- Main config: `~/.clawdbot/clawdbot.json` under `messages.tts`
-- User prefs: `~/.clawdbot/settings/tts.json`
+- Main config: `~/.molty/molty.json` under `messages.tts`
+- User prefs: `~/.molty/settings/tts.json`
 
 ### Key Settings
 ```json5
@@ -38,7 +38,7 @@ Clawdbot Gateway already has comprehensive TTS (Text-to-Speech) support with mul
 ```
 
 ### How TTS Works
-1. When enabled, Clawdbot auto-converts outgoing text to audio
+1. When enabled, Molty auto-converts outgoing text to audio
 2. Long replies can be auto-summarized before TTS
 3. Agent can use `tts` tool to generate audio with `MEDIA:` response
 4. Model can emit `[[tts:...]]` directives to override voice per-reply
@@ -59,7 +59,7 @@ Create a settings page to configure TTS preferences:
 - Select voice (from available voices)
 - Adjust voice settings (speed, stability, etc.)
 
-Note: Settings should be saved to Clawdbot config via Gateway API, not locally.
+Note: Settings should be saved to Molty config via Gateway API, not locally.
 
 #### Speech-to-Text (STT)
 For voice input, we need browser-based STT:
