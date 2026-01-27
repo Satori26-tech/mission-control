@@ -21,8 +21,10 @@ export default defineConfig({
   },
   server: {
     port: 5173,
+    strictPort: true,
     host: '0.0.0.0',
     https: httpsConfig,
+    allowedHosts: ['jared-gaming-old.tailbc8769.ts.net', 'localhost'],
     proxy: {
       '/api': {
         target: 'http://localhost:3847',
