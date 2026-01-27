@@ -11,11 +11,11 @@ const execAsync = promisify(exec)
 const router = Router()
 
 // Gateway WebSocket configuration
-const GATEWAY_URL = process.env.CLAWDBOT_GATEWAY_URL || 'ws://127.0.0.1:18789'
-const GATEWAY_TOKEN = process.env.CLAWDBOT_GATEWAY_TOKEN
+const GATEWAY_URL = process.env.MOLTY_GATEWAY_URL || 'ws://127.0.0.1:18789'
+const GATEWAY_TOKEN = process.env.MOLTY_GATEWAY_TOKEN
 
 // Local TTS configuration
-const TTS_SCRIPT = process.env.TTS_SCRIPT || '/home/jared/tools/xtts/coqui-tts-for-clawdbot.sh'
+const TTS_SCRIPT = process.env.TTS_SCRIPT || '/usr/local/bin/coqui-tts-for-molty.sh'
 
 interface GatewayResponse {
   type: string
@@ -55,7 +55,7 @@ async function gatewayRPC(method: string, params: any = {}): Promise<any> {
               minProtocol: 3,
               maxProtocol: 3,
               client: {
-                id: 'clawdbot-control-ui',
+                id: 'molty-control-ui',
                 version: '1.0.0',
                 platform: 'linux',
                 mode: 'ui',

@@ -33,13 +33,13 @@ interface ClaudeUsageData {
   usedPercent?: number
 }
 
-// Get Claude usage by running clawdbot status
+// Get Claude usage by running molty status
 router.get('/usage', optionalAuth, async (req: AuthRequest, res: Response) => {
   try {
     // Get status with usage info in JSON format
-    const { stdout } = await execAsync('clawdbot status --usage --json 2>/dev/null', {
+    const { stdout } = await execAsync('molty status --usage --json 2>/dev/null', {
       timeout: 15000,
-      env: { ...process.env, PATH: `${process.env.PATH}:/usr/local/bin:/home/jared/.nvm/versions/node/v22.22.0/bin` }
+      env: { ...process.env, PATH: `${process.env.PATH}:/usr/local/bin` }
     }).catch(() => ({ stdout: '' }))
 
     let usageData: ClaudeUsageData
@@ -117,7 +117,7 @@ router.get('/usage', optionalAuth, async (req: AuthRequest, res: Response) => {
     res.json(usageData)
   } catch (error) {
     console.error('Get Claude usage error:', error)
-    // Return default data if clawdbot isn't available
+    // Return default data if molty isn't available
     res.json({
       daily: {
         inputTokens: 0,

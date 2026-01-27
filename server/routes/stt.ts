@@ -13,7 +13,7 @@ const router = Router()
 
 router.use(authMiddleware)
 
-const WHISPER_SCRIPT = process.env.WHISPER_SCRIPT || '/home/jared/tools/whisper/whisper-for-clawdbot.sh'
+const WHISPER_SCRIPT = process.env.WHISPER_SCRIPT || '/usr/local/bin/whisper-for-molty.sh'
 const WHISPER_MODEL = process.env.WHISPER_MODEL || 'medium'
 
 // POST /api/stt/transcribe - Transcribe audio file
