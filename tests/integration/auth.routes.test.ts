@@ -227,5 +227,29 @@ describe('Auth Routes', () => {
 
       expect(response.body.error).toBe('Current and new password required')
     })
+
+    it('should return 400 with missing currentPassword', async () => {
+      const response = await request(app)
+        .post('/api/auth/change-password')
+        .set('Authorization', `Bearer ${authToken}`)
+        .send({
+          newPassword: 'newpassword',
+        })
+        .expect(400)
+
+      expect(response.body.error).toBe('Current and new password required')
+    })
+
+    it('should require authentication', async () => {
+      const response = await request(app)
+        .post('/api/auth/change-password')
+        .send({
+          currentPassword: 'old',
+          newPassword: 'new',
+        })
+        .expect(401)
+
+      expect(response.body.error).toBe('No token provided')
+    })
   })
 })
