@@ -1,6 +1,16 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react-swc'
 import path from 'path'
+import fs from 'fs'
+
+// Check if certs exist for HTTPS
+const certsPath = path.resolve(__dirname, './certs')
+const httpsConfig = fs.existsSync(path.join(certsPath, 'key.pem')) && fs.existsSync(path.join(certsPath, 'cert.pem'))
+  ? {
+      key: fs.readFileSync(path.join(certsPath, 'key.pem')),
+      cert: fs.readFileSync(path.join(certsPath, 'cert.pem')),
+    }
+  : undefined
 
 export default defineConfig({
   plugins: [react()],
@@ -12,6 +22,7 @@ export default defineConfig({
   server: {
     port: 5173,
     host: '0.0.0.0',
+    https: httpsConfig,
     proxy: {
       '/api': {
         target: 'http://localhost:3847',
