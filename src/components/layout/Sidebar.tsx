@@ -9,7 +9,8 @@ import {
   Bot,
   LogOut,
   MessageCircle,
-  Book
+  Book,
+  ExternalLink
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { useAuthStore } from '@/stores/authStore'
@@ -23,6 +24,10 @@ const navItems = [
   { to: '/chat', icon: MessageCircle, label: 'Chat' },
   { to: '/activity', icon: Activity, label: 'Activity' },
   { to: '/settings', icon: Settings, label: 'Settings' },
+]
+
+const externalLinks = [
+  { href: 'https://jared-gaming-old.tailbc8769.ts.net:8443/?token=f8f74fe74970a8e5c1750b371af5cc8beaa0cb7c67780b74e883e1a35063193f', icon: Bot, label: 'Molty Dashboard' },
 ]
 
 export function Sidebar() {
@@ -58,6 +63,23 @@ export function Sidebar() {
             {item.label}
           </NavLink>
         ))}
+        
+        {/* External Links */}
+        <div className="pt-4 mt-4 border-t">
+          {externalLinks.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+            >
+              <item.icon className="h-5 w-5" />
+              {item.label}
+              <ExternalLink className="h-3 w-3 ml-auto opacity-50" />
+            </a>
+          ))}
+        </div>
       </nav>
       
       {/* User section */}
