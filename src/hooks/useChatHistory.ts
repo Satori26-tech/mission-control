@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react'
 import { ChatMessageProps } from '@/components/chat'
 import { useAuthStore } from '@/stores/authStore'
+import { generateUUID } from '@/lib/uuid'
 
 const API_BASE = '/api/chat'
 
@@ -76,7 +77,7 @@ export function useChatHistory({ sessionId, autoLoad = true }: UseChatHistoryOpt
 
   const addMessage = useCallback((msg: Omit<ChatMessageProps, 'id' | 'timestamp'> & { id?: string; audioUrl?: string }) => {
     const newMessage: ChatMessageProps = {
-      id: msg.id || crypto.randomUUID(),
+      id: msg.id || generateUUID(),
       content: msg.content,
       sender: msg.sender,
       timestamp: new Date(),
