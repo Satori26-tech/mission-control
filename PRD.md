@@ -282,7 +282,7 @@ CREATE TABLE emma_status (
 
 ---
 
-## Integration with the agent (Clawdbot)
+## Integration with the agent (Molty)
 
 ### How the agent Interacts
 1. **Heartbeat Check**: the agent checks `/api/tasks?assignee=emma&status=todo` during heartbeats
@@ -291,7 +291,7 @@ CREATE TABLE emma_status (
 4. **Completion**: the agent updates task status to `completed` when done
 5. **Sub-agents**: the agent can spawn sub-agents and link them to tasks
 
-### Clawdbot Integration Points
+### Molty Integration Points
 - the agent reads tasks assigned to her
 - the agent updates her status panel
 - the agent logs activity for transparency
