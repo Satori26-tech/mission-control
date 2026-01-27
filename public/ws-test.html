@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebSocket Test</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #eee;
+    }
+    h1 { color: #00d9ff; }
+    .status {
+      padding: 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-weight: bold;
+    }
+    .status.connected { background: #0a4d0a; }
+    .status.disconnected { background: #4d0a0a; }
+    .status.connecting { background: #4d4d0a; }
+    button {
+      background: #00d9ff;
+      color: #000;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    #log {
+      background: #0d0d1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 15px;
+      height: 400px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .log-entry { margin: 2px 0; }
+    .log-entry.error { color: #ff6b6b; }
+    .log-entry.success { color: #51cf66; }
+    .log-entry.info { color: #74c0fc; }
+    .log-entry.warn { color: #ffd43b; }
+    input {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #0d0d1a;
+      color: #eee;
+      width: 100%;
+      margin: 5px 0;
+    }
+    .info-box {
+      background: #0d0d1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px 0;
+    }
+    .info-box h3 { margin-top: 0; color: #00d9ff; }
+  </style>
+</head>
+<body>
+  <h1>🔌 WebSocket Diagnostic Test</h1>
+  
+  <div class="info-box">
+    <h3>Browser Info</h3>
+    <div id="browserInfo"></div>
+  </div>
+
+  <div>
+    <label>JWT Token:</label>
+    <input type="text" id="token" placeholder="Paste your JWT token here">
+  </div>
+
+  <div style="margin: 15px 0;">
+    <button id="connectBtn" onclick="connect()">Connect</button>
+    <button id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+    <button onclick="sendPing()">Send Ping</button>
+    <button onclick="clearLog()">Clear Log</button>
+  </div>
+
+  <div id="status" class="status disconnected">Disconnected</div>
+  
+  <div class="info-box">
+    <h3>Connection Stats</h3>
+    <div id="stats">
+      <div>Messages received: <span id="msgCount">0</span></div>
+      <div>Pings sent: <span id="pingCount">0</span></div>
+      <div>Pongs received: <span id="pongCount">0</span></div>
+      <div>Connection time: <span id="connTime">-</span></div>
+      <div>Last activity: <span id="lastActivity">-</span></div>
+    </div>
+  </div>
+
+  <h3>Event Log</h3>
+  <div id="log"></div>
+
+  <script>
+    let ws = null;
+    let msgCount = 0;
+    let pingCount = 0;
+    let pongCount = 0;
+    let connectedAt = null;
+    let pingInterval = null;
+
+    // Display browser info
+    const ua = navigator.userAgent;
+    const isMobileSafari = /iPhone|iPad|iPod/.test(ua) && /Safari/.test(ua) && !/Chrome/.test(ua);
+    const isIOS = /iPhone|iPad|iPod/.test(ua);
+    document.getElementById('browserInfo').innerHTML = `
+      <div>User Agent: ${ua}</div>
+      <div>Mobile Safari: <strong style="color: ${isMobileSafari ? '#ffd43b' : '#51cf66'}">${isMobileSafari ? 'YES' : 'No'}</strong></div>
+      <div>iOS: ${isIOS ? 'Yes' : 'No'}</div>
+      <div>WebSocket supported: ${typeof WebSocket !== 'undefined' ? 'Yes' : 'No'}</div>
+    `;
+
+    function log(msg, type = 'info') {
+      const logEl = document.getElementById('log');
+      const time = new Date().toLocaleTimeString();
+      const entry = document.createElement('div');
+      entry.className = `log-entry ${type}`;
+      entry.textContent = `[${time}] ${msg}`;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+      
+      document.getElementById('lastActivity').textContent = time;
+    }
+
+    function updateStatus(status) {
+      const el = document.getElementById('status');
+      el.className = `status ${status}`;
+      el.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+    }
+
+    function updateStats() {
+      document.getElementById('msgCount').textContent = msgCount;
+      document.getElementById('pingCount').textContent = pingCount;
+      document.getElementById('pongCount').textContent = pongCount;
+      
+      if (connectedAt) {
+        const elapsed = Math.floor((Date.now() - connectedAt) / 1000);
+        document.getElementById('connTime').textContent = `${elapsed}s`;
+      }
+    }
+
+    function connect() {
+      const token = document.getElementById('token').value.trim();
+      if (!token) {
+        log('Please enter a JWT token', 'error');
+        return;
+      }
+
+      if (ws) {
+        ws.close();
+      }
+
+      updateStatus('connecting');
+      log('Connecting to WebSocket...');
+
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const wsUrl = `${protocol}//${window.location.host}/ws/chat?token=${encodeURIComponent(token)}`;
+      log(`URL: ${wsUrl}`);
+
+      try {
+        ws = new WebSocket(wsUrl);
+        
+        ws.onopen = () => {
+          log('WebSocket opened!', 'success');
+          connectedAt = Date.now();
+          document.getElementById('connectBtn').disabled = true;
+          document.getElementById('disconnectBtn').disabled = false;
+          
+          // Start client-side ping every 15 seconds
+          startPingInterval();
+        };
+
+        ws.onmessage = (event) => {
+          msgCount++;
+          updateStats();
+          
+          try {
+            const msg = JSON.parse(event.data);
+            log(`← Received: ${msg.type}`, 'success');
+            
+            if (msg.type === 'welcome') {
+              log(`   Client ID: ${msg.clientId}`, 'info');
+              log(`   User: ${msg.user?.email}`, 'info');
+              updateStatus('connected');
+            } else if (msg.type === 'pong') {
+              pongCount++;
+              updateStats();
+              log(`   Pong received (latency: ${Date.now() - msg.timestamp}ms)`, 'info');
+            } else if (msg.type === 'connected') {
+              log('   Gateway connected!', 'success');
+            } else if (msg.type === 'error') {
+              log(`   Error: ${msg.error}`, 'error');
+            }
+          } catch (e) {
+            log(`← Raw message: ${event.data}`, 'info');
+          }
+        };
+
+        ws.onerror = (event) => {
+          log(`WebSocket error: ${JSON.stringify(event)}`, 'error');
+        };
+
+        ws.onclose = (event) => {
+          log(`WebSocket closed - code: ${event.code}, reason: ${event.reason || '(none)'}`, 'warn');
+          
+          // Explain common close codes
+          const meanings = {
+            1000: 'Normal closure',
+            1001: 'Going away (page unload)',
+            1002: 'Protocol error',
+            1003: 'Unsupported data',
+            1005: 'No status (abnormal)',
+            1006: 'Abnormal closure (no close frame)',
+            1007: 'Invalid payload',
+            1008: 'Policy violation',
+            1009: 'Message too big',
+            1011: 'Server error',
+            1015: 'TLS failure'
+          };
+          if (meanings[event.code]) {
+            log(`   Code ${event.code} = ${meanings[event.code]}`, 'info');
+          }
+          
+          updateStatus('disconnected');
+          ws = null;
+          connectedAt = null;
+          stopPingInterval();
+          
+          document.getElementById('connectBtn').disabled = false;
+          document.getElementById('disconnectBtn').disabled = true;
+        };
+
+      } catch (e) {
+        log(`Failed to create WebSocket: ${e.message}`, 'error');
+        updateStatus('disconnected');
+      }
+    }
+
+    function disconnect() {
+      if (ws) {
+        log('Disconnecting...');
+        ws.close(1000, 'User disconnect');
+      }
+    }
+
+    function sendPing() {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        pingCount++;
+        updateStats();
+        const msg = { type: 'ping', timestamp: Date.now() };
+        ws.send(JSON.stringify(msg));
+        log(`→ Sent ping`, 'info');
+      } else {
+        log('Cannot ping - not connected', 'error');
+      }
+    }
+
+    function startPingInterval() {
+      stopPingInterval();
+      pingInterval = setInterval(() => {
+        sendPing();
+      }, 15000);
+      log('Started auto-ping interval (15s)', 'info');
+    }
+
+    function stopPingInterval() {
+      if (pingInterval) {
+        clearInterval(pingInterval);
+        pingInterval = null;
+      }
+    }
+
+    function clearLog() {
+      document.getElementById('log').innerHTML = '';
+      msgCount = 0;
+      pingCount = 0;
+      pongCount = 0;
+      updateStats();
+    }
+
+    // Update connection time every second
+    setInterval(updateStats, 1000);
+
+    // Log page visibility changes (important for mobile)
+    document.addEventListener('visibilitychange', () => {
+      log(`Page visibility: ${document.visibilityState}`, document.visibilityState === 'hidden' ? 'warn' : 'info');
+    });
+
+    // Log when page is about to unload
+    window.addEventListener('beforeunload', () => {
+      log('Page unloading...', 'warn');
+    });
+
+    // Try to get token from localStorage
+    const savedToken = localStorage.getItem('token');
+    if (savedToken) {
+      document.getElementById('token').value = savedToken;
+      log('Loaded token from localStorage', 'info');
+    }
+  </script>
+</body>
+</html>

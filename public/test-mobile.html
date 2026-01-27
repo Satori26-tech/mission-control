@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mobile Test - Mission Control</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      padding: 20px;
+      background: #1a1a2e;
+      color: #eee;
+      margin: 0;
+    }
+    h1 { font-size: 24px; margin-bottom: 20px; }
+    .log {
+      background: #0f0f1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 200px;
+      max-height: 300px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 12px;
+      margin-bottom: 20px;
+    }
+    .log-entry { margin: 5px 0; }
+    .log-entry.error { color: #ff6b6b; }
+    .log-entry.success { color: #51cf66; }
+    .log-entry.info { color: #74c0fc; }
+    
+    .section {
+      background: #16213e;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+    }
+    .section h2 {
+      font-size: 16px;
+      margin: 0 0 10px 0;
+      color: #74c0fc;
+    }
+    
+    input[type="text"] {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background: #0f0f1a;
+      color: #eee;
+      margin-bottom: 10px;
+    }
+    
+    button {
+      width: 100%;
+      padding: 15px;
+      font-size: 18px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+      -webkit-tap-highlight-color: rgba(0,0,0,0);
+      touch-action: manipulation;
+    }
+    
+    .btn-primary {
+      background: #22c55e;
+      color: white;
+    }
+    .btn-primary:active {
+      background: #16a34a;
+    }
+    
+    .btn-secondary {
+      background: #3b82f6;
+      color: white;
+    }
+    .btn-secondary:active {
+      background: #2563eb;
+    }
+    
+    .btn-danger {
+      background: #ef4444;
+      color: white;
+    }
+    
+    .status {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+    .status.connected { background: #22c55e; }
+    .status.disconnected { background: #6b7280; }
+    .status.connecting { background: #f59e0b; }
+    .status.error { background: #ef4444; }
+    
+    #messages {
+      background: #0f0f1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+      padding: 10px;
+      min-height: 150px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .message {
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 4px;
+    }
+    .message.user {
+      background: #22c55e;
+      margin-left: 20%;
+      text-align: right;
+    }
+    .message.agent {
+      background: #3b82f6;
+      margin-right: 20%;
+    }
+    .message.system {
+      background: #6b7280;
+      text-align: center;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <h1>📱 Mobile Test Page</h1>
+  
+  <div class="log" id="log"></div>
+  
+  <div class="section">
+    <h2>1. Button Test</h2>
+    <button class="btn-primary" id="testBtn">TAP ME</button>
+    <p id="tapCount">Taps: 0</p>
+  </div>
+  
+  <div class="section">
+    <h2>2. Form Test</h2>
+    <form id="testForm">
+      <input type="text" id="testInput" placeholder="Type something..." autocomplete="off">
+      <button type="submit" class="btn-primary">SUBMIT FORM</button>
+    </form>
+  </div>
+  
+  <div class="section">
+    <h2>3. WebSocket Test</h2>
+    <p>Status: <span id="wsStatus" class="status disconnected">Disconnected</span></p>
+    <button class="btn-secondary" id="wsConnect">Connect WebSocket</button>
+    <button class="btn-danger" id="wsDisconnect">Disconnect</button>
+  </div>
+  
+  <div class="section">
+    <h2>4. Chat Test</h2>
+    <div id="messages"></div>
+    <form id="chatForm">
+      <input type="text" id="chatInput" placeholder="Type a message..." autocomplete="off">
+      <button type="submit" class="btn-primary">SEND</button>
+    </form>
+  </div>
+
+  <script>
+    const logEl = document.getElementById('log');
+    const tapCountEl = document.getElementById('tapCount');
+    const wsStatusEl = document.getElementById('wsStatus');
+    const messagesEl = document.getElementById('messages');
+    
+    let tapCount = 0;
+    let ws = null;
+    let token = null;
+    
+    function log(msg, type = 'info') {
+      const entry = document.createElement('div');
+      entry.className = 'log-entry ' + type;
+      entry.textContent = new Date().toLocaleTimeString() + ': ' + msg;
+      logEl.appendChild(entry);
+      logEl.scrollTop = logEl.scrollHeight;
+      console.log(msg);
+    }
+    
+    function addMessage(text, type) {
+      const msg = document.createElement('div');
+      msg.className = 'message ' + type;
+      msg.textContent = text;
+      messagesEl.appendChild(msg);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+    
+    function setWsStatus(status) {
+      wsStatusEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+      wsStatusEl.className = 'status ' + status;
+    }
+    
+    // Test 1: Button tap
+    document.getElementById('testBtn').addEventListener('click', function(e) {
+      tapCount++;
+      tapCountEl.textContent = 'Taps: ' + tapCount;
+      log('Button tapped! Count: ' + tapCount, 'success');
+    });
+    
+    // Test 2: Form submit
+    document.getElementById('testForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const input = document.getElementById('testInput');
+      log('Form submitted with: ' + input.value, 'success');
+      input.value = '';
+    });
+    
+    // Test 3: WebSocket
+    async function getToken() {
+      if (token) return token;
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: 'admin@local', password: 'admin' })
+        });
+        const data = await res.json();
+        token = data.token;
+        log('Got auth token', 'success');
+        return token;
+      } catch (e) {
+        log('Auth failed: ' + e.message, 'error');
+        return null;
+      }
+    }
+    
+    document.getElementById('wsConnect').addEventListener('click', async function() {
+      log('Connect button clicked');
+      
+      const authToken = await getToken();
+      if (!authToken) {
+        log('No auth token', 'error');
+        return;
+      }
+      
+      if (ws) {
+        ws.close();
+      }
+      
+      setWsStatus('connecting');
+      log('Creating WebSocket...');
+      
+      const wsUrl = (location.protocol === 'https:' ? 'wss:' : 'ws:') + '//' + location.host + '/ws/chat?token=' + encodeURIComponent(authToken);
+      log('URL: ' + wsUrl);
+      
+      try {
+        ws = new WebSocket(wsUrl);
+        
+        ws.onopen = function() {
+          log('WebSocket opened!', 'success');
+        };
+        
+        ws.onmessage = function(e) {
+          const msg = JSON.parse(e.data);
+          log('Received: ' + msg.type, 'info');
+          
+          if (msg.type === 'welcome') {
+            log('Got welcome, sending connect...', 'info');
+            ws.send(JSON.stringify({ type: 'connect' }));
+          } else if (msg.type === 'connected') {
+            setWsStatus('connected');
+            log('Connected to gateway!', 'success');
+            addMessage('Connected!', 'system');
+          } else if (msg.type === 'gateway') {
+            const payload = msg.payload;
+            if (payload.type === 'event' && payload.event === 'chat') {
+              if (payload.payload && payload.payload.message) {
+                const content = payload.payload.message.content;
+                if (Array.isArray(content)) {
+                  const text = content.filter(c => c.type === 'text').map(c => c.text).join('');
+                  if (text && payload.payload.state === 'final') {
+                    addMessage(text, 'agent');
+                  }
+                }
+              }
+            }
+          }
+        };
+        
+        ws.onerror = function(e) {
+          log('WebSocket error', 'error');
+          setWsStatus('error');
+        };
+        
+        ws.onclose = function(e) {
+          log('WebSocket closed: code=' + e.code + ' reason=' + e.reason, 'error');
+          setWsStatus('disconnected');
+        };
+        
+      } catch (e) {
+        log('WebSocket creation failed: ' + e.message, 'error');
+        setWsStatus('error');
+      }
+    });
+    
+    document.getElementById('wsDisconnect').addEventListener('click', function() {
+      if (ws) {
+        ws.close();
+        ws = null;
+      }
+      setWsStatus('disconnected');
+      log('Disconnected');
+    });
+    
+    // Test 4: Chat
+    document.getElementById('chatForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const msg = input.value.trim();
+      
+      if (!msg) {
+        log('Empty message', 'error');
+        return;
+      }
+      
+      if (!ws || ws.readyState !== WebSocket.OPEN) {
+        log('WebSocket not connected', 'error');
+        alert('Not connected! Tap "Connect WebSocket" first.');
+        return;
+      }
+      
+      log('Sending: ' + msg);
+      addMessage(msg, 'user');
+      
+      const req = {
+        type: 'send',
+        payload: {
+          type: 'req',
+          id: Date.now().toString(),
+          method: 'chat.send',
+          params: {
+            sessionKey: 'agent:main:webchat:test-mobile',
+            message: msg,
+            deliver: false,
+            idempotencyKey: Date.now().toString()
+          }
+        }
+      };
+      
+      ws.send(JSON.stringify(req));
+      input.value = '';
+      log('Message sent!', 'success');
+    });
+    
+    log('Test page loaded', 'success');
+  </script>
+</body>
+</html>

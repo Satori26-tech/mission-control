@@ -90,3 +90,42 @@
 .priority-medium { @apply text-blue-400; }
 .priority-high { @apply text-orange-400; }
 .priority-urgent { @apply text-red-400; }
+
+/* iOS Safari touch fixes */
+button, 
+[type="button"], 
+[type="submit"], 
+[type="reset"] {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+/* Prevent iOS Safari text size adjust */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Ensure inputs don't zoom on focus (iOS Safari) */
+input, 
+textarea, 
+select {
+  font-size: 16px !important;
+}
+
+/* Fix for iOS Safari button appearance */
+input[type="submit"],
+button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Ensure touch targets are large enough */
+@media (pointer: coarse) {
+  button,
+  [type="button"],
+  [type="submit"] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

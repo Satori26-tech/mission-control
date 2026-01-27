@@ -15,6 +15,8 @@ import { Settings } from '@/pages/Settings'
 import { ChatPage } from '@/pages/ChatPage'
 import { VoiceSettings } from '@/pages/VoiceSettings'
 import { Knowledge } from '@/pages/Knowledge'
+import { TestMobilePage } from '@/pages/TestMobilePage'
+import TouchTest from '@/pages/TouchTest'
 import { useAuthStore } from '@/stores/authStore'
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -52,6 +54,8 @@ function App() {
     <>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/test-mobile" element={<TestMobilePage />} />
+        <Route path="/touch-test" element={<TouchTest />} />
         
         <Route
           path="/"
