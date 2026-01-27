@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
+import { ProjectGridSkeleton } from '@/components/skeletons'
 import {
   Dialog,
   DialogContent,
@@ -137,11 +138,7 @@ export function Projects() {
       
       {/* Projects Grid */}
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="h-48 bg-card rounded-lg animate-pulse" />
-          ))}
-        </div>
+        <ProjectGridSkeleton count={3} />
       ) : projects && projects.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {projects.map(project => (

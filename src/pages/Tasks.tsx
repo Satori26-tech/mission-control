@@ -12,12 +12,16 @@ import {
 } from '@/components/ui/select'
 import { TaskCard } from '@/components/tasks/TaskCard'
 import { TaskForm } from '@/components/tasks/TaskForm'
+import { TaskDetailPanel } from '@/components/tasks/TaskDetailPanel'
+import { TaskGridSkeleton } from '@/components/skeletons'
 import { tasks as tasksApi } from '@/lib/api'
 import type { Task } from '@/types'
 
 export function Tasks() {
   const [taskFormOpen, setTaskFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null)
+  const [detailPanelOpen, setDetailPanelOpen] = useState(false)
   const [statusFilter, setStatusFilter] = useState<string>('all')
   const [priorityFilter, setPriorityFilter] = useState<string>('all')
   const [searchQuery, setSearchQuery] = useState('')
@@ -56,6 +60,11 @@ export function Tasks() {
   const handleEditTask = (task: Task) => {
     setEditingTask(task)
     setTaskFormOpen(true)
+  }
+  
+  const handleTaskClick = (task: Task) => {
+    setSelectedTask(task)
+    setDetailPanelOpen(true)
   }
   
   return (
@@ -116,15 +125,13 @@ export function Tasks() {
       
       {/* Tasks Grid */}
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-40 bg-card rounded-lg animate-pulse" />
-          ))}
-        </div>
+        <TaskGridSkeleton count={6} />
       ) : filteredTasks.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredTasks.map(task => (
-            <TaskCard key={task.id} task={task} onEdit={handleEditTask} />
+            <div key={task.id} onClick={() => handleTaskClick(task)} className="cursor-pointer">
+              <TaskCard task={task} onEdit={handleEditTask} />
+            </div>
           ))}
         </div>
       ) : (
@@ -148,6 +155,16 @@ export function Tasks() {
         onOpenChange={(open) => {
           setTaskFormOpen(open)
           if (!open) setEditingTask(null)
+        }}
+      />
+      
+      {/* Task Detail Panel */}
+      <TaskDetailPanel
+        task={selectedTask}
+        open={detailPanelOpen}
+        onClose={() => {
+          setDetailPanelOpen(false)
+          setSelectedTask(null)
         }}
       />
     </div>
