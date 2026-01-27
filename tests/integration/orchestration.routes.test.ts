@@ -181,5 +181,122 @@ describe('Orchestration Routes', () => {
       expect(res.body.workingNotes).toContain('Final notes')
       expect(res.body.status).toBe('completed')
     })
+
+    it('should return 404 for non-existent task', async () => {
+      const res = await request(app)
+        .put('/api/tasks/non-existent-id/subagent-status')
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          status: 'running'
+        })
+
+      expect(res.status).toBe(404)
+    })
+
+    it('should map failed status to blocked', async () => {
+      // First reset status to todo
+      db.update(tasks).set({ status: 'in-progress' }).where(eq(tasks.id, taskId)).run()
+
+      const res = await request(app)
+        .put(`/api/tasks/${taskId}/subagent-status`)
+        .set('Authorization', `Bearer ${token}`)
+        .send({
+          status: 'failed',
+          workingNotes: 'Encountered a blocker'
+        })
+
+      expect(res.status).toBe(200)
+      expect(res.body.status).toBe('blocked')
+    })
+  })
+
+  describe('GET /api/orchestration/progress/:projectId', () => {
+    it('should return 401 without auth', async () => {
+      const res = await request(app)
+        .get(`/api/orchestration/progress/${projectId}`)
+
+      expect(res.status).toBe(401)
+    })
+
+    it('should return 404 for non-existent project', async () => {
+      const res = await request(app)
+        .get('/api/orchestration/progress/non-existent-id')
+        .set('Authorization', `Bearer ${token}`)
+
+      expect(res.status).toBe(404)
+      expect(res.body.error).toBe('Project not found')
+    })
+
+    it('should return progress data for valid project', async () => {
+      const res = await request(app)
+        .get(`/api/orchestration/progress/${projectId}`)
+        .set('Authorization', `Bearer ${token}`)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toHaveProperty('project')
+      expect(res.body.project.id).toBe(projectId)
+      expect(res.body.project.name).toContain(TEST_PREFIX)
+      expect(res.body).toHaveProperty('progress')
+      expect(res.body.progress).toHaveProperty('total')
+      expect(res.body.progress).toHaveProperty('completed')
+      expect(res.body.progress).toHaveProperty('inProgress')
+      expect(res.body.progress).toHaveProperty('blocked')
+      expect(res.body.progress).toHaveProperty('todo')
+      expect(res.body.progress).toHaveProperty('backlog')
+      expect(res.body).toHaveProperty('progressPercentage')
+      expect(typeof res.body.progressPercentage).toBe('number')
+    })
+
+    it('should include phase progress', async () => {
+      const res = await request(app)
+        .get(`/api/orchestration/progress/${projectId}`)
+        .set('Authorization', `Bearer ${token}`)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toHaveProperty('phases')
+      expect(Array.isArray(res.body.phases)).toBe(true)
+      
+      if (res.body.phases.length > 0) {
+        const phase = res.body.phases[0]
+        expect(phase).toHaveProperty('id')
+        expect(phase).toHaveProperty('name')
+        expect(phase).toHaveProperty('total')
+        expect(phase).toHaveProperty('completed')
+        expect(phase).toHaveProperty('percentage')
+      }
+    })
+
+    it('should include active and recently completed tasks', async () => {
+      const res = await request(app)
+        .get(`/api/orchestration/progress/${projectId}`)
+        .set('Authorization', `Bearer ${token}`)
+
+      expect(res.status).toBe(200)
+      expect(res.body).toHaveProperty('activeTasks')
+      expect(res.body).toHaveProperty('recentCompleted')
+      expect(Array.isArray(res.body.activeTasks)).toBe(true)
+      expect(Array.isArray(res.body.recentCompleted)).toBe(true)
+    })
+
+    it('should return 0% progress for empty project', async () => {
+      // Create empty project
+      const emptyProjectId = `${TEST_PREFIX}empty-project-${crypto.randomUUID()}`
+      db.insert(projects).values({
+        id: emptyProjectId,
+        name: `${TEST_PREFIX}Empty Project`,
+        status: 'active'
+      }).run()
+
+      const res = await request(app)
+        .get(`/api/orchestration/progress/${emptyProjectId}`)
+        .set('Authorization', `Bearer ${token}`)
+
+      expect(res.status).toBe(200)
+      expect(res.body.progress.total).toBe(0)
+      expect(res.body.progressPercentage).toBe(0)
+
+      // Cleanup
+      db.delete(projects).where(eq(projects.id, emptyProjectId)).run()
+    })
   })
 })
