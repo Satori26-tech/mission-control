@@ -5,8 +5,8 @@ import { verifyToken, JwtPayload } from '../utils/jwt.js'
 import { parse as parseUrl } from 'url'
 
 // Gateway configuration
-const GATEWAY_URL = process.env.MOLTY_GATEWAY_URL || 'ws://127.0.0.1:18789'
-const GATEWAY_TOKEN = process.env.MOLTY_GATEWAY_TOKEN
+const GATEWAY_URL = process.env.CLAWDBOT_GATEWAY_URL || 'ws://127.0.0.1:18789'
+const GATEWAY_TOKEN = process.env.CLAWDBOT_GATEWAY_TOKEN
 
 interface Client {
   id: string
@@ -43,7 +43,7 @@ function authenticate(req: IncomingMessage): JwtPayload | null {
 }
 
 /**
- * Connect client to the Molty Gateway
+ * Connect client to the Clawdbot Gateway
  */
 async function connectToGateway(client: Client) {
   // Close existing connection
@@ -76,9 +76,9 @@ async function connectToGateway(client: Client) {
               minProtocol: 3,
               maxProtocol: 3,
               client: {
-                // Use 'molty-control-ui' to leverage allowInsecureAuth config
+                // Use 'clawdbot-control-ui' to leverage allowInsecureAuth config
                 // This allows token-only auth without device identity
-                id: 'molty-control-ui',
+                id: 'clawdbot-control-ui',
                 version: '1.0.0',
                 platform: 'linux',
                 mode: 'ui',
