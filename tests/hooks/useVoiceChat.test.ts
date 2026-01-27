@@ -4,7 +4,6 @@ import { useVoiceChat } from '@/hooks/useVoiceChat'
 
 // Mock navigator.mediaDevices
 const mockGetUserMedia = vi.fn()
-const mockMediaRecorder = vi.fn()
 const mockStream = {
   getTracks: () => [{ stop: vi.fn() }],
 }
@@ -29,14 +28,26 @@ describe('useVoiceChat', () => {
       configurable: true,
     })
     
-    // Mock MediaRecorder
-    global.MediaRecorder = vi.fn().mockImplementation(() => ({
-      start: vi.fn(),
-      stop: vi.fn(),
-      ondataavailable: null,
-      onstop: null,
-      state: 'inactive',
-    })) as any
+    // Mock MediaRecorder as a proper class
+    class MockMediaRecorder {
+      state: MediaRecorder['state'] = 'inactive'
+      ondataavailable: ((event: BlobEvent) => void) | null = null
+      onstop: (() => void) | null = null
+      
+      static isTypeSupported(mimeType: string): boolean {
+        return true
+      }
+      
+      start() {
+        this.state = 'recording'
+      }
+      
+      stop() {
+        this.state = 'inactive'
+      }
+    }
+    
+    global.MediaRecorder = MockMediaRecorder as any
     
     mockGetUserMedia.mockResolvedValue(mockStream)
   })
@@ -155,13 +166,28 @@ describe('useVoiceChat', () => {
   describe('stopRecording', () => {
     it('stops the media recorder', async () => {
       const mockStop = vi.fn()
-      global.MediaRecorder = vi.fn().mockImplementation(() => ({
-        start: vi.fn(),
-        stop: mockStop,
-        ondataavailable: null,
-        onstop: null,
-        state: 'recording',
-      })) as any
+      
+      // Create a class that tracks stop() calls
+      class MockMediaRecorderWithStop {
+        state: MediaRecorder['state'] = 'inactive'
+        ondataavailable: ((event: BlobEvent) => void) | null = null
+        onstop: (() => void) | null = null
+        
+        static isTypeSupported(mimeType: string): boolean {
+          return true
+        }
+        
+        start() {
+          this.state = 'recording'
+        }
+        
+        stop() {
+          this.state = 'inactive'
+          mockStop()
+        }
+      }
+      
+      global.MediaRecorder = MockMediaRecorderWithStop as any
       
       const { result } = renderHook(() => useVoiceChat())
       

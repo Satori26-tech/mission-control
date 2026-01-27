@@ -24,6 +24,10 @@ beforeEach(() => {
     ondataavailable: ((event: BlobEvent) => void) | null = null
     onstop: (() => void) | null = null
     
+    static isTypeSupported(mimeType: string): boolean {
+      return mimeType === 'audio/webm;codecs=opus' || mimeType === 'audio/webm'
+    }
+    
     start() {
       this.state = 'recording'
     }
