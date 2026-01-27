@@ -180,7 +180,7 @@ router.get('/tasks/:id/spawn-prompt', authMiddleware, async (req, res) => {
 /**
  * POST /api/tasks/:id/spawn
  * Spawn a sub-agent for a task
- * Note: This requires connection to Clawdbot Gateway
+ * Note: This requires connection to Molty Gateway
  */
 router.post('/tasks/:id/spawn', authMiddleware, async (req, res) => {
   try {
@@ -229,11 +229,11 @@ router.post('/tasks/:id/spawn', authMiddleware, async (req, res) => {
       []
     )
     
-    // TODO: Actually spawn via Clawdbot Gateway WebSocket
+    // TODO: Actually spawn via Molty Gateway WebSocket
     // For now, return the prompt that would be used
-    
+
     // Check if Gateway is available
-    const gatewayUrl = process.env.CLAWDBOT_GATEWAY_URL || 'ws://127.0.0.1:18789'
+    const gatewayUrl = process.env.MOLTY_GATEWAY_URL || 'ws://127.0.0.1:18789'
     
     // For now, just return what we would spawn with
     // Actual Gateway integration would use sessions_spawn tool

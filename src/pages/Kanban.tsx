@@ -19,11 +19,11 @@ import type { Task, TaskStatus } from '@/types'
 import { toast } from 'sonner'
 
 const columns: { id: TaskStatus; title: string; color: string }[] = [
-  { id: 'backlog', title: 'Backlog', color: 'border-gray-500' },
+  { id: 'backlog', title: 'Backlog', color: 'border-zinc-500' },
   { id: 'todo', title: 'To Do', color: 'border-blue-500' },
-  { id: 'in-progress', title: 'In Progress', color: 'border-yellow-500' },
-  { id: 'in-review', title: 'In Review', color: 'border-purple-500' },
-  { id: 'completed', title: 'Completed', color: 'border-green-500' },
+  { id: 'in-progress', title: 'In Progress', color: 'border-amber-500' },
+  { id: 'in-review', title: 'In Review', color: 'border-teal-500' },
+  { id: 'completed', title: 'Completed', color: 'border-emerald-500' },
 ]
 
 interface KanbanCardProps {

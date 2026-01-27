@@ -98,8 +98,8 @@ export function Dashboard() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-yellow-500/10 flex items-center justify-center">
-                  <Clock className="h-5 w-5 text-yellow-500" />
+                <div className="h-10 w-10 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                  <Clock className="h-5 w-5 text-amber-500" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{inProgressTasks.length}</p>
@@ -112,8 +112,8 @@ export function Dashboard() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-green-500/10 flex items-center justify-center">
-                  <CheckCircle className="h-5 w-5 text-green-500" />
+                <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                  <CheckCircle className="h-5 w-5 text-emerald-500" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{completedToday.length}</p>
@@ -151,7 +151,7 @@ export function Dashboard() {
               {inProgressTasks.length > 0 && (
                 <div>
                   <h2 className="font-semibold mb-3 flex items-center gap-2">
-                    <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                    <div className="h-2 w-2 rounded-full bg-amber-500" />
                     In Progress
                   </h2>
                   <div className="space-y-3">

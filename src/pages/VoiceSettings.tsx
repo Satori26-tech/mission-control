@@ -254,12 +254,12 @@ export function VoiceSettings() {
           <CardHeader>
             <CardTitle>API Configuration</CardTitle>
             <CardDescription>
-              API keys are configured in Clawdbot settings
+              API keys are configured in Molty settings
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="text-sm text-muted-foreground">
-              <p>To use premium voice providers (OpenAI, ElevenLabs), configure API keys in your Clawdbot configuration:</p>
+              <p>To use premium voice providers (OpenAI, ElevenLabs), configure API keys in your Molty configuration:</p>
               <ul className="list-disc list-inside mt-2 space-y-1">
                 <li><code className="text-xs">OPENAI_API_KEY</code></li>
                 <li><code className="text-xs">ELEVENLABS_API_KEY</code></li>

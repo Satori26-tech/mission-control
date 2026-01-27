@@ -2,7 +2,7 @@
 
 ## Overview
 
-Mission Control can orchestrate multiple Clawdbot sub-agents to work on complex, multi-day projects. This document describes the architecture for spawning sub-agents, passing context between them, and tracking progress.
+Mission Control can orchestrate multiple Molty sub-agents to work on complex, multi-day projects. This document describes the architecture for spawning sub-agents, passing context between them, and tracking progress.
 
 ## Core Concepts
 
@@ -25,7 +25,7 @@ PROJECT
 
 ```
 1. SPAWN
-   └── Mission Control calls Clawdbot sessions_spawn
+   └── Mission Control calls Molty sessions_spawn
    └── Passes task context + working notes as initial prompt
    └── Records session key in task.subAgentSession
 
@@ -51,7 +51,7 @@ PROJECT
 
 ```sql
 -- Sub-agent tracking
-sub_agent_session TEXT,           -- Clawdbot session key
+sub_agent_session TEXT,           -- Molty session key
 sub_agent_started_at TEXT,        -- When sub-agent was spawned
 sub_agent_completed_at TEXT,      -- When sub-agent finished
 sub_agent_status TEXT,            -- 'pending' | 'running' | 'completed' | 'failed'

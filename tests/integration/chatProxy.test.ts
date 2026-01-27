@@ -368,7 +368,7 @@ describe('Chat Proxy - Live Gateway Integration', () => {
     console.log('Connection result:', connected)
     console.log('All messages received:', messages)
     
-    // Note: In test environment without CLAWDBOT_GATEWAY_TOKEN, we may get 'error' 
+    // Note: In test environment without MOLTY_GATEWAY_TOKEN, we may get 'error'
     // because allowInsecureAuth requires shared auth (token). The real server works.
     // Accept both outcomes as valid for CI.
     expect(['connected', 'error']).toContain(connected.type)

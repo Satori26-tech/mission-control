@@ -107,8 +107,7 @@ mission-control/
 │   │   ├── claude.ts      # Claude usage API
 │   │   └── activity.ts    # Activity logging
 │   └── middleware/        # Express middleware
-│       ├── auth.ts        # JWT verification
-│       └── error.ts       # Error handling
+│       └── auth.ts        # JWT verification
 │
 ├── src/                   # React frontend
 │   ├── components/        # Reusable UI components
@@ -116,7 +115,8 @@ mission-control/
 │   │   ├── layout/       # Page layout components
 │   │   ├── dashboard/    # Dashboard widgets
 │   │   ├── agent/        # Agent status panel
-│   │   ├── projects/     # Project components
+│   │   ├── chat/         # Chat components
+│   │   ├── phases/       # Phase management
 │   │   └── tasks/        # Task components
 │   ├── pages/            # Route pages
 │   ├── hooks/            # Custom React hooks
@@ -274,7 +274,7 @@ For secure remote access without port forwarding:
 
 ## 🤖 Agent Integration
 
-Mission Control is designed to work with AI assistants like Claude via Clawdbot. Here's how your agent interacts:
+Mission Control is designed to work with AI assistants like Claude via Molty. Here's how your agent interacts:
 
 ### Heartbeat Workflow
 1. Agent checks `/api/tasks?assignee=agent&status=todo` during heartbeats
@@ -289,7 +289,7 @@ Mission Control is designed to work with AI assistants like Claude via Clawdbot.
 - `offline` - Agent not responding
 
 ### Claude Usage Monitoring
-The dashboard shows real-time Claude API usage by querying `clawdbot status`. This helps you:
+The dashboard shows real-time Claude API usage by querying `molty status`. This helps you:
 - Track daily token consumption
 - See when you're approaching limits
 - Monitor session costs
@@ -353,7 +353,7 @@ MIT License - feel free to use this for your own projects!
 - [Shadcn/UI](https://ui.shadcn.com/) for the beautiful component library
 - [Drizzle ORM](https://orm.drizzle.team/) for the lightweight ORM
 - [TanStack Query](https://tanstack.com/query) for server state management
-- [Clawdbot](https://github.com/clawdbot/clawdbot) for AI assistant integration
+- [Molty](https://github.com/molty/molty) for AI assistant integration
 
 ---
 

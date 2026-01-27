@@ -74,7 +74,7 @@ export function VoiceChat({
         )}
         
         {isSpeaking && (
-          <span className="flex items-center gap-1 text-sm text-green-600">
+          <span className="flex items-center gap-1 text-sm text-emerald-400">
             <span className="text-lg animate-bounce">🔊</span>
             Speaking...
           </span>

@@ -1,8 +1,8 @@
-# Clawdbot Gateway WebSocket API Research
+# Molty Gateway WebSocket API Research
 
 ## Overview
 
-The Clawdbot Gateway is the central control plane for the AI assistant. It runs on `ws://127.0.0.1:18789` by default and handles all communication between clients and the agent.
+The Molty Gateway is the central control plane for the AI assistant. It runs on `ws://127.0.0.1:18789` by default and handles all communication between clients and the agent.
 
 ## Connection Details
 
@@ -16,7 +16,7 @@ If `gateway.auth.mode=token` is set, clients must include the token in `connect.
 
 Check current auth config:
 ```bash
-clawdbot gateway status
+molty gateway status
 ```
 
 ## Protocol Frames
@@ -193,7 +193,7 @@ ws.on('message', (data) => {
         },
         role: 'operator',
         scopes: ['operator.read', 'operator.write'],
-        auth: { token: process.env.CLAWDBOT_GATEWAY_TOKEN }
+        auth: { token: process.env.MOLTY_GATEWAY_TOKEN }
       }
     }));
   }
@@ -220,17 +220,17 @@ function sendAgentMessage(message) {
 
 ## Environment Variables
 
-- `CLAWDBOT_GATEWAY_PORT` - Override default port (18789)
-- `CLAWDBOT_GATEWAY_TOKEN` - Auth token (if required)
+- `MOLTY_GATEWAY_PORT` - Override default port (18789)
+- `MOLTY_GATEWAY_TOKEN` - Auth token (if required)
 
 ## Testing Connection
 
 ```bash
 # Check Gateway is running
-clawdbot gateway status
+molty gateway status
 
 # Check health
-clawdbot gateway health
+molty gateway health
 
 # Manual WebSocket test
 wscat -c ws://127.0.0.1:18789

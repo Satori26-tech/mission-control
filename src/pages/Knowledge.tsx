@@ -156,14 +156,14 @@ export function Knowledge() {
   const getCategoryColor = (category?: string) => {
     const colors: Record<string, string> = {
       architecture: 'bg-blue-500',
-      decisions: 'bg-purple-500',
-      'how-to': 'bg-green-500',
-      reference: 'bg-yellow-500',
+      decisions: 'bg-teal-500',
+      'how-to': 'bg-emerald-500',
+      reference: 'bg-amber-500',
       troubleshooting: 'bg-red-500',
       'best-practices': 'bg-cyan-500',
-      general: 'bg-gray-500',
+      general: 'bg-zinc-500',
     }
-    return colors[category || 'general'] || 'bg-gray-500'
+    return colors[category || 'general'] || 'bg-zinc-500'
   }
 
   return (

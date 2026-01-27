@@ -126,9 +126,9 @@ export function ClaudeUsage() {
   const maxPercent = data.usageWindows?.reduce((max, w) => Math.max(max, w.usedPercent), 0) || 0
 
   const getStatusColor = () => {
-    if (data.status === 'limit_reached' || maxPercent >= 100) return 'text-red-500'
-    if (data.status === 'warning' || maxPercent >= 80) return 'text-yellow-500'
-    return 'text-green-500'
+    if (data.status === 'limit_reached' || maxPercent >= 100) return 'text-red-400'
+    if (data.status === 'warning' || maxPercent >= 80) return 'text-amber-400'
+    return 'text-emerald-400'
   }
 
   const getStatusIcon = () => {
@@ -139,7 +139,7 @@ export function ClaudeUsage() {
 
   const getProgressColor = (percent: number) => {
     if (percent >= 90) return 'bg-red-500'
-    if (percent >= 75) return 'bg-yellow-500'
+    if (percent >= 75) return 'bg-amber-500'
     return undefined // default color
   }
 
@@ -230,13 +230,13 @@ export function ClaudeUsage() {
 
         {/* Warning Message */}
         {(data.status === 'limit_reached' || maxPercent >= 100) && (
-          <div className="text-sm text-red-500 font-medium flex items-center gap-2 pt-2 border-t">
+          <div className="text-sm text-red-400 font-medium flex items-center gap-2 pt-2 border-t">
             <AlertTriangle className="h-4 w-4" />
             Limit reached!
           </div>
         )}
         {data.status === 'warning' && maxPercent < 100 && (
-          <div className="text-sm text-yellow-500 font-medium flex items-center gap-2 pt-2 border-t">
+          <div className="text-sm text-amber-400 font-medium flex items-center gap-2 pt-2 border-t">
             <AlertTriangle className="h-4 w-4" />
             Approaching limit
           </div>

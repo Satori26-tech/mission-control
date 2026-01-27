@@ -22,10 +22,10 @@ const actionIcons = {
 }
 
 const actionColors = {
-  created: 'text-green-500 bg-green-500/10',
-  updated: 'text-blue-500 bg-blue-500/10',
-  deleted: 'text-red-500 bg-red-500/10',
-  status_changed: 'text-yellow-500 bg-yellow-500/10',
+  created: 'text-emerald-400 bg-emerald-500/10',
+  updated: 'text-blue-400 bg-blue-500/10',
+  deleted: 'text-red-400 bg-red-500/10',
+  status_changed: 'text-amber-400 bg-amber-500/10',
 }
 
 export function Activity() {
