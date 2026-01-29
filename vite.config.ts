@@ -24,7 +24,8 @@ export default defineConfig({
     strictPort: true,
     host: '0.0.0.0',
     https: httpsConfig,
-    allowedHosts: ['jared-gaming-old.tailbc8769.ts.net', 'localhost'],
+    // Restrict allowed hosts to local development by default.
+    allowedHosts: ['localhost'],
     proxy: {
       '/api': {
         target: 'http://localhost:3847',

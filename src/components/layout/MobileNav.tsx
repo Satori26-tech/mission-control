@@ -17,7 +17,9 @@ const navItems = [
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 
-const MOLTY_URL = 'https://jared-gaming-old.tailbc8769.ts.net:8443/?token=f8f74fe74970a8e5c1750b371af5cc8beaa0cb7c67780b74e883e1a35063193f'
+// External dashboard link (disabled by default in this fork).
+// If you need one, add it via env/config in your own deployment.
+const MOLTY_URL: string | null = null
 
 export function MobileNav() {
   return (
@@ -40,16 +42,18 @@ export function MobileNav() {
             <span>{item.label}</span>
           </NavLink>
         ))}
-        {/* External link to Molty */}
-        <a
-          href={MOLTY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-lg text-[10px] font-medium transition-colors min-w-[50px] text-muted-foreground"
-        >
-          <Bot className="h-5 w-5" />
-          <span>Molty</span>
-        </a>
+        {/* Optional external link (disabled by default) */}
+        {MOLTY_URL ? (
+          <a
+            href={MOLTY_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-col items-center justify-center gap-0.5 px-2 py-2 rounded-lg text-[10px] font-medium transition-colors min-w-[50px] text-muted-foreground"
+          >
+            <Bot className="h-5 w-5" />
+            <span>External</span>
+          </a>
+        ) : null}
       </div>
     </nav>
   )
