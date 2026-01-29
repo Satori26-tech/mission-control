@@ -26,9 +26,9 @@ const navItems = [
   { to: '/settings', icon: Settings, label: 'Settings' },
 ]
 
-const externalLinks = [
-  { href: 'https://jared-gaming-old.tailbc8769.ts.net:8443/?token=f8f74fe74970a8e5c1750b371af5cc8beaa0cb7c67780b74e883e1a35063193f', icon: Bot, label: 'Molty Dashboard' },
-]
+// External links are intentionally empty by default.
+// If you want to expose an external dashboard link, wire it via env/config in your own fork.
+const externalLinks: Array<{ href: string; icon: any; label: string }> = []
 
 export function Sidebar() {
   const { user, logout } = useAuthStore()

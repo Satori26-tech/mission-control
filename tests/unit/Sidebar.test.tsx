@@ -40,7 +40,7 @@ describe('Sidebar Component', () => {
     it('renders navigation links with correct hrefs', () => {
       renderWithRouter(<Sidebar />)
 
-      // Use exact text matching to avoid conflicts with external links like "Molty Dashboard"
+      // Use exact text matching to avoid conflicts with external links
       expect(screen.getByRole('link', { name: 'Dashboard' })).toHaveAttribute('href', '/')
       expect(screen.getByRole('link', { name: /^projects$/i })).toHaveAttribute('href', '/projects')
       expect(screen.getByRole('link', { name: /^tasks$/i })).toHaveAttribute('href', '/tasks')

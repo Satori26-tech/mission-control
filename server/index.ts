@@ -44,9 +44,8 @@ const isLocalNetworkOrigin = (origin: string): boolean => {
       host === '127.0.0.1' ||
       host.startsWith('192.168.') ||
       host.startsWith('10.') ||
-      host.startsWith('100.') ||  // Tailscale CGNAT range
-      host.match(/^172\.(1[6-9]|2[0-9]|3[01])\./) !== null ||  // 172.16-31.x.x
-      host.endsWith('.ts.net')  // Tailscale MagicDNS domains
+      host.startsWith('100.') ||
+      host.match(/^172\.(1[6-9]|2[0-9]|3[01])\./) !== null
     )
   } catch {
     return false
